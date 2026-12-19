@@ -1,7 +1,7 @@
 # État du projet — CamSync
 
-- **Dernière mise à jour** : 2026-12-19 (Session 01)
-- **Dépôt GitHub prévu** : `https://github.com/goulvant/CamSync` (privé)
+- **Dernière mise à jour** : 2026-12-19 (fin de Session 01)
+- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, créé et synchronisé)
 - **Branche** : `main`
 - **Phase actuelle** : Cadrage / Cahier des charges (avant code Android)
 
@@ -27,5 +27,9 @@ Discuter et valider **l’interface utilisateur (UI/UX)** :
 - Paramètres secondaires (luminosité 100 %, activation écran d’infos, fréquence bip, offset audio)
 
 ## Notes techniques en suspens
-- Vérifier que le repo privé `goulvant/CamSync` est bien créé sur GitHub et que le premier `git push -u origin main` est effectué.
 - Aucun code Android généré pour l’instant (attendre la validation du cahier des charges UI).
+- Questions UI préparées pour la reprise :
+  1. Orientation : paysage uniquement, portrait, ou les deux ?
+  2. Champs exacts de l’écran de données (Date/Heure auto, Lieu, N° de vol avec `+1`, Drone, Pilote, Remarques…)
+  3. Déclenchement / lancement : délai optionnel avant départ (2–3 s) ? touche Volume ?
+  4. Style exact du compte à rebours THX (`3 - 2 - 1`)
