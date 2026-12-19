@@ -96,6 +96,18 @@ class MainActivity : ComponentActivity() {
                             onShowDataScreenChange = { enabled ->
                                 scope.launch { settingsRepository.updateShowDataScreen(enabled) }
                             },
+                            onShowSlateBeforeChange = { enabled ->
+                                scope.launch { settingsRepository.updateShowSlateBefore(enabled) }
+                            },
+                            onSlateBeforeSecondsChange = { sec ->
+                                scope.launch { settingsRepository.updateSlateBeforeSeconds(sec) }
+                            },
+                            onShowSlateAfterChange = { enabled ->
+                                scope.launch { settingsRepository.updateShowSlateAfter(enabled) }
+                            },
+                            onSlateAfterSecondsChange = { sec ->
+                                scope.launch { settingsRepository.updateSlateAfterSeconds(sec) }
+                            },
                             onUseCustomBrightnessChange = { enabled ->
                                 scope.launch { settingsRepository.updateUseCustomBrightness(enabled) }
                             },
@@ -147,7 +159,7 @@ class MainActivity : ComponentActivity() {
                     if (isClapActive) {
                         ClapSequenceOverlay(
                             phase = clapPhase,
-                            style = settings.countdownStyle,
+                            settings = settings,
                             onCancel = { clapController.cancel() }
                         )
                     }

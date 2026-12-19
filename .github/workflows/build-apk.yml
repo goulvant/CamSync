@@ -30,11 +30,17 @@ jobs:
       - name: Build Debug & Release APKs
         run: gradle assembleDebug assembleRelease
 
+      - name: Prepare named CamSync APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/CamSync.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/CamSync-debug.apk
+
       - name: Upload CamSync APKs
         uses: actions/upload-artifact@v4
         with:
           name: CamSync-APKs
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+            dist/CamSync.apk
+            dist/CamSync-debug.apk
           retention-days: 30

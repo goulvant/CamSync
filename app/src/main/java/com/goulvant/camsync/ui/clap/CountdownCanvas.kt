@@ -8,11 +8,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,11 +32,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goulvant.camsync.data.AppSettings
 import com.goulvant.camsync.data.CountdownStyle
 import com.goulvant.camsync.engine.ClapPhase
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -53,10 +63,13 @@ private val IMAX_PARTICLES: List<ImaxParticle> = List(48) { i ->
 @Composable
 fun ClapSequenceOverlay(
     phase: ClapPhase,
-    style: CountdownStyle,
+    settings: AppSettings,
     onCancel: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val slateTimestamp = remember(phase is ClapPhase.DataSlateBefore, phase is ClapPhase.DataSlateAfter) {
+        LocalDateTime.now()
+    }
 
     Box(
         modifier = Modifier
@@ -102,9 +115,16 @@ fun ClapSequenceOverlay(
                 }
             }
 
+            is ClapPhase.DataSlateBefore, is ClapPhase.DataSlateAfter -> {
+                FullScreenDataSlate(
+                    settings = settings,
+                    timestamp = slateTimestamp
+                )
+            }
+
             is ClapPhase.Countdown -> {
                 CountdownCanvas(
-                    style = style,
+                    style = settings.countdownStyle,
                     digit = phase.digit,
                     fraction = phase.digitFraction,
                     totalElapsedMs = phase.totalElapsedMs
@@ -135,6 +155,116 @@ fun ClapSequenceOverlay(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FullScreenDataSlate(
+    settings: AppSettings,
+    timestamp: LocalDateTime
+) {
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
+    val info = settings.flightInfo
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF070B14))
+            .padding(horizontal = 28.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Top cinema slate header: VIDEO #XX + FPS + Date/Time
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Column {
+                    Text(
+                        text = "VIDÉO #${info.flightNumber.toString().padStart(2, '0')}",
+                        color = Color(0xFF38BDF8),
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    Text(
+                        text = "CAMSYNC · ${settings.actionCamFps.fps} FPS",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = timestamp.format(timeFormatter),
+                        color = Color.White,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    Text(
+                        text = timestamp.format(dateFormatter),
+                        color = Color(0xFF94A3B8),
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
+            }
+
+            HorizontalDivider(color = Color(0xFF38BDF8).copy(alpha = 0.45f), thickness = 2.dp)
+
+            // High-contrast camera-readable metadata rows
+            if (info.location.isNotBlank()) {
+                FullScreenSlateField("LIEU / SPOT", info.location)
+            }
+            if (info.drone.isNotBlank() || info.pilot.isNotBlank()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    if (info.drone.isNotBlank()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            FullScreenSlateField("DRONE / QUAD", info.drone)
+                        }
+                    }
+                    if (info.pilot.isNotBlank()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            FullScreenSlateField("PILOTE", info.pilot)
+                        }
+                    }
+                }
+            }
+            if (info.notes.isNotBlank()) {
+                FullScreenSlateField("REMARQUES", info.notes)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullScreenSlateField(label: String, value: String) {
+    Column {
+        Text(
+            text = label,
+            color = Color(0xFF94A3B8),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.5.sp
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = value,
+            color = Color.White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

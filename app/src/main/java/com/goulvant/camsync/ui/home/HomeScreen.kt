@@ -2,6 +2,7 @@ package com.goulvant.camsync.ui.home
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Settings
@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +55,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goulvant.camsync.R
 import com.goulvant.camsync.data.ActionCamFps
 import com.goulvant.camsync.data.AppSettings
 import com.goulvant.camsync.data.FlightInfo
@@ -110,12 +115,17 @@ fun HomeScreen(
                     titleContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Movie,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_camsync_logo),
+                            contentDescription = "Logo CamSync",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(6.dp))
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -123,7 +133,7 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Surface(
                             color = SlateSurfaceVariant,
                             shape = RoundedCornerShape(6.dp)
@@ -134,6 +144,18 @@ fun HomeScreen(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                        // Pilot logo centered between countdown style badge and Settings icon
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_ranxfpv_logo),
+                                contentDescription = "RanxFPV",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(28.dp)
                             )
                         }
                     }
@@ -339,13 +361,13 @@ private fun FlightSlateCard(
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.Remove, contentDescription = "Vol -1", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Remove, contentDescription = "Vidéo -1", modifier = Modifier.size(18.dp))
                             }
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.padding(horizontal = 6.dp)
                             ) {
-                                Text("VOL", fontSize = 10.sp, color = TextMuted, fontWeight = FontWeight.SemiBold)
+                                Text("VIDÉO", fontSize = 10.sp, color = TextMuted, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     text = "#${flightInfo.flightNumber.toString().padStart(2, '0')}",
                                     fontSize = 20.sp,
@@ -360,7 +382,7 @@ private fun FlightSlateCard(
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Vol +1", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Add, contentDescription = "Vidéo +1", modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -386,40 +408,65 @@ private fun FlightSlateCard(
                     }
                 }
             } else {
-                // Editable form
+                // Synchronous local state prevents async DataStore roundtrips from disrupting GBoard / IME cursor
+                var draftLocation by remember { mutableStateOf(flightInfo.location) }
+                var draftDrone by remember { mutableStateOf(flightInfo.drone) }
+                var draftPilot by remember { mutableStateOf(flightInfo.pilot) }
+                var draftNotes by remember { mutableStateOf(flightInfo.notes) }
+
+                fun commitDraft() {
+                    onFlightInfoChange(
+                        flightInfo.copy(
+                            location = draftLocation.trim(),
+                            drone = draftDrone.trim(),
+                            pilot = draftPilot.trim(),
+                            notes = draftNotes.trim()
+                        )
+                    )
+                }
+
+                DisposableEffect(Unit) {
+                    onDispose { commitDraft() }
+                }
+
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = flightInfo.location,
-                        onValueChange = { onFlightInfoChange(flightInfo.copy(location = it)) },
+                        value = draftLocation,
+                        onValueChange = { draftLocation = it },
                         label = { Text("Lieu / Spot") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = flightInfo.drone,
-                            onValueChange = { onFlightInfoChange(flightInfo.copy(drone = it)) },
+                            value = draftDrone,
+                            onValueChange = { draftDrone = it },
                             label = { Text("Drone / Quad") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
-                            value = flightInfo.pilot,
-                            onValueChange = { onFlightInfoChange(flightInfo.copy(pilot = it)) },
+                            value = draftPilot,
+                            onValueChange = { draftPilot = it },
                             label = { Text("Pilote") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                     }
                     OutlinedTextField(
-                        value = flightInfo.notes,
-                        onValueChange = { onFlightInfoChange(flightInfo.copy(notes = it)) },
+                        value = draftNotes,
+                        onValueChange = { draftNotes = it },
                         label = { Text("Remarques / Notes") },
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        TextButton(onClick = onToggleEdit) {
+                        TextButton(
+                            onClick = {
+                                commitDraft()
+                                onToggleEdit()
+                            }
+                        ) {
                             Text("Terminer")
                         }
                     }

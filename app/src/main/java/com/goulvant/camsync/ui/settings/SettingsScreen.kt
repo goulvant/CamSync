@@ -1,6 +1,9 @@
 package com.goulvant.camsync.ui.settings
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,12 +24,18 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -35,12 +44,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.goulvant.camsync.BuildConfig
+import com.goulvant.camsync.R
 import com.goulvant.camsync.data.AppSettings
 import com.goulvant.camsync.data.CountdownStyle
 import com.goulvant.camsync.ui.theme.BorderSubtle
@@ -57,6 +76,10 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onCountdownStyleChange: (CountdownStyle) -> Unit,
     onShowDataScreenChange: (Boolean) -> Unit,
+    onShowSlateBeforeChange: (Boolean) -> Unit,
+    onSlateBeforeSecondsChange: (Int) -> Unit,
+    onShowSlateAfterChange: (Boolean) -> Unit,
+    onSlateAfterSecondsChange: (Int) -> Unit,
     onUseCustomBrightnessChange: (Boolean) -> Unit,
     onClapBrightnessPercentChange: (Int) -> Unit,
     onVolumeKeyTriggerChange: (Boolean) -> Unit,
@@ -65,6 +88,8 @@ fun SettingsScreen(
     onTestBeep: (Int) -> Unit,
     onAudioOffsetChange: (Int) -> Unit
 ) {
+    val context = LocalContext.current
+
     Scaffold(
         containerColor = SlateBg,
         topBar = {
@@ -125,11 +150,39 @@ fun SettingsScreen(
                 }
             }
 
-            // 2. Display & Data screen
+            // 2. Ardoise Info (Before & After clap)
+            SettingsSectionCard(title = "Ardoise Info") {
+                Text(
+                    text = "Affiche les informations de la vidéo en plein écran avant et/ou après la séquence de clap.",
+                    fontSize = 12.sp,
+                    color = TextMuted
+                )
+                Spacer(Modifier.height(10.dp))
+
+                SlateDurationOptionRow(
+                    label = "Avant le clap",
+                    checked = settings.showSlateBefore,
+                    durationSeconds = settings.slateBeforeSeconds,
+                    onCheckedChange = onShowSlateBeforeChange,
+                    onDurationChange = onSlateBeforeSecondsChange
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                SlateDurationOptionRow(
+                    label = "Après le clap",
+                    checked = settings.showSlateAfter,
+                    durationSeconds = settings.slateAfterSeconds,
+                    onCheckedChange = onShowSlateAfterChange,
+                    onDurationChange = onSlateAfterSecondsChange
+                )
+            }
+
+            // 3. Display & Brightness
             SettingsSectionCard(title = "Écran & Affichage") {
                 SwitchRow(
-                    title = "Écran de données avant/après le clap",
-                    subtitle = "Affiche date, heure, n° de vol, lieu, drone et pilote.",
+                    title = "Afficher les infos sur l’écran d’accueil",
+                    subtitle = "Date, heure, n° de vidéo, lieu, drone et pilote sur l’écran principal.",
                     checked = settings.showDataScreen,
                     onCheckedChange = onShowDataScreenChange
                 )
@@ -166,7 +219,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. Triggering
+            // 4. Triggering
             SettingsSectionCard(title = "Déclenchement") {
                 SwitchRow(
                     title = "Touche Volume physique",
@@ -189,7 +242,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Audio & Latency Compensation
+            // 5. Audio & Latency Compensation
             SettingsSectionCard(title = "Audio & Synchronisation") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -309,7 +362,115 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            // Footer outside all cards: clickable RanxFPV pilot logo + YouTube link + App Version
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://www.youtube.com/@RanxFPV")
+                            )
+                            runCatching { context.startActivity(intent) }
+                        }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_ranxfpv_logo),
+                        contentDescription = "Chaîne YouTube RanxFPV",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(22.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "RanxFPV",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline
+                    )
+                }
+                Text(
+                    text = "CamSync v${BuildConfig.VERSION_NAME}",
+                    fontSize = 11.sp,
+                    color = TextMuted,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SlateDurationOptionRow(
+    label: String,
+    checked: Boolean,
+    durationSeconds: Int,
+    onCheckedChange: (Boolean) -> Unit,
+    onDurationChange: (Int) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                .clickable { onCheckedChange(!checked) }
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { if (checked) expanded = it },
+            modifier = Modifier.width(104.dp)
+        ) {
+            OutlinedTextField(
+                value = "$durationSeconds s",
+                onValueChange = {},
+                readOnly = true,
+                enabled = checked,
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier
+                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                listOf(1, 2, 3, 4, 5).forEach { sec ->
+                    DropdownMenuItem(
+                        text = { Text("$sec s") },
+                        onClick = {
+                            onDurationChange(sec)
+                            expanded = false
+                        }
+                    )
+                }
+            }
         }
     }
 }

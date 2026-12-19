@@ -16,6 +16,10 @@ sealed interface ClapPhase {
         val progress: Float
     ) : ClapPhase
 
+    data class DataSlateBefore(
+        val progress: Float
+    ) : ClapPhase
+
     data class Countdown(
         val digit: Int,
         val digitFraction: Float,
@@ -36,10 +40,18 @@ sealed interface ClapPhase {
         val frameIndex: Int,
         val totalFrames: Int
     ) : ClapPhase
+
+    data class DataSlateAfter(
+        val progress: Float
+    ) : ClapPhase
 }
 
 /**
  * Vsync-driven clap sequence state machine backed by Android's Choreographer.
+ * Full flow:
+ * [Optional PreDelay] -> [Optional DataSlateBefore (default 2s)] -> [Countdown 3-2-1] ->
+ * [2 cam frames black] -> [2 cam frames white + beep] -> [5 cam frames black] ->
+ * [Optional DataSlateAfter (default 2s)] -> Idle
  */
 class ClapSequenceController(
     private val displayController: DisplayRefreshController,
@@ -57,7 +69,9 @@ class ClapSequenceController(
 
     private var isRunning = false
     private var preDelayDurationNs = 0L
+    private var slateBeforeDurationNs = 0L
     private var countdownDurationNs = 3_000_000_000L // 3 seconds: 3 -> 2 -> 1
+    private var slateAfterDurationNs = 0L
     private var sequenceStartNs = 0L
 
     private var currentPlan = ClapTimingCalculator.calculate(60, 60f)
@@ -66,6 +80,8 @@ class ClapSequenceController(
     // Frame counters once countdown finishes
     private var inFramePhase = false
     private var framePhaseIndex = 0
+    private var inPostSlatePhase = false
+    private var postSlateStartNs = 0L
     private var beepScheduledOrPlayed = false
 
     private val pendingAudioRunnable = Runnable {
@@ -82,6 +98,22 @@ class ClapSequenceController(
                 sequenceStartNs = frameTimeNanos
             }
 
+            // 5. Optional full-screen Data Slate AFTER the clap sequence
+            if (inPostSlatePhase) {
+                if (postSlateStartNs == 0L) {
+                    postSlateStartNs = frameTimeNanos
+                }
+                val postElapsedNs = frameTimeNanos - postSlateStartNs
+                if (postElapsedNs < slateAfterDurationNs) {
+                    val progress = (postElapsedNs.toFloat() / slateAfterDurationNs.toFloat()).coerceIn(0f, 1f)
+                    _phase.value = ClapPhase.DataSlateAfter(progress)
+                    choreographer.postFrameCallback(this)
+                } else {
+                    finishSequence()
+                }
+                return
+            }
+
             val elapsedNs = frameTimeNanos - sequenceStartNs
 
             // 1. Optional pre-start delay (0, 2, 3, or 5 seconds)
@@ -94,9 +126,19 @@ class ClapSequenceController(
                 return
             }
 
-            val countdownElapsedNs = elapsedNs - preDelayDurationNs
+            val afterPreDelayNs = elapsedNs - preDelayDurationNs
 
-            // 2. Countdown 3 -> 2 -> 1 (1 second each)
+            // 2. Optional full-screen Data Slate BEFORE countdown (default 2 seconds)
+            if (afterPreDelayNs < slateBeforeDurationNs) {
+                val progress = (afterPreDelayNs.toFloat() / slateBeforeDurationNs.toFloat()).coerceIn(0f, 1f)
+                _phase.value = ClapPhase.DataSlateBefore(progress)
+                choreographer.postFrameCallback(this)
+                return
+            }
+
+            val countdownElapsedNs = afterPreDelayNs - slateBeforeDurationNs
+
+            // 3. Countdown 3 -> 2 -> 1 (1 second each)
             if (!inFramePhase && countdownElapsedNs < countdownDurationNs) {
                 val secIndex = (countdownElapsedNs / 1_000_000_000L).toInt().coerceIn(0, 2)
                 val digit = 3 - secIndex
@@ -125,7 +167,7 @@ class ClapSequenceController(
                 return
             }
 
-            // 3. Exact vsync-counted clap frames:
+            // 4. Exact vsync-counted clap frames:
             //    [2 cam frames black] -> [2 cam frames white + beep] -> [5 cam frames black]
             inFramePhase = true
             val preBlackCount = currentPlan.preBlackScreenFrames
@@ -135,7 +177,6 @@ class ClapSequenceController(
             val totalSyncFrames = preBlackCount + whiteCount + postBlackCount
 
             if (framePhaseIndex < preBlackCount) {
-                // Check negative audio offset during pre-black frames as well
                 if (audioOffsetMs < 0 && !beepScheduledOrPlayed) {
                     val framesRemainingToWhite = preBlackCount - framePhaseIndex
                     val msToWhite = (framesRemainingToWhite * 1000.0) / currentPlan.screenHz
@@ -160,7 +201,14 @@ class ClapSequenceController(
                 val postIndex = framePhaseIndex - preBlackCount - whiteCount
                 _phase.value = ClapPhase.PostBlack(postIndex, postBlackCount)
             } else {
-                finishSequence()
+                if (slateAfterDurationNs > 0L) {
+                    inPostSlatePhase = true
+                    postSlateStartNs = frameTimeNanos
+                    _phase.value = ClapPhase.DataSlateAfter(0f)
+                    choreographer.postFrameCallback(this)
+                } else {
+                    finishSequence()
+                }
                 return
             }
 
@@ -191,9 +239,22 @@ class ClapSequenceController(
 
         audioOffsetMs = settings.audioOffsetMs
         preDelayDurationNs = settings.startDelaySeconds * 1_000_000_000L
+        slateBeforeDurationNs = if (settings.showSlateBefore) {
+            settings.slateBeforeSeconds * 1_000_000_000L
+        } else {
+            0L
+        }
+        slateAfterDurationNs = if (settings.showSlateAfter) {
+            settings.slateAfterSeconds * 1_000_000_000L
+        } else {
+            0L
+        }
+
         sequenceStartNs = 0L
         inFramePhase = false
         framePhaseIndex = 0
+        inPostSlatePhase = false
+        postSlateStartNs = 0L
         beepScheduledOrPlayed = false
         isRunning = true
 

@@ -19,6 +19,10 @@ class SettingsRepository(private val context: Context) {
         val ACTION_CAM_FPS = intPreferencesKey("action_cam_fps")
         val COUNTDOWN_STYLE = stringPreferencesKey("countdown_style")
         val SHOW_DATA_SCREEN = booleanPreferencesKey("show_data_screen")
+        val SHOW_SLATE_BEFORE = booleanPreferencesKey("show_slate_before")
+        val SLATE_BEFORE_SECONDS = intPreferencesKey("slate_before_seconds")
+        val SHOW_SLATE_AFTER = booleanPreferencesKey("show_slate_after")
+        val SLATE_AFTER_SECONDS = intPreferencesKey("slate_after_seconds")
         val USE_CUSTOM_BRIGHTNESS = booleanPreferencesKey("use_custom_brightness")
         val CLAP_BRIGHTNESS_PERCENT = intPreferencesKey("clap_brightness_percent")
         val BEEP_FREQUENCY_HZ = intPreferencesKey("beep_frequency_hz")
@@ -38,6 +42,10 @@ class SettingsRepository(private val context: Context) {
             actionCamFps = ActionCamFps.fromInt(prefs[Keys.ACTION_CAM_FPS] ?: 60),
             countdownStyle = CountdownStyle.fromId(prefs[Keys.COUNTDOWN_STYLE]),
             showDataScreen = prefs[Keys.SHOW_DATA_SCREEN] ?: true,
+            showSlateBefore = prefs[Keys.SHOW_SLATE_BEFORE] ?: true,
+            slateBeforeSeconds = (prefs[Keys.SLATE_BEFORE_SECONDS] ?: 2).coerceIn(1, 5),
+            showSlateAfter = prefs[Keys.SHOW_SLATE_AFTER] ?: true,
+            slateAfterSeconds = (prefs[Keys.SLATE_AFTER_SECONDS] ?: 2).coerceIn(1, 5),
             useCustomBrightness = prefs[Keys.USE_CUSTOM_BRIGHTNESS] ?: true,
             clapBrightnessPercent = (prefs[Keys.CLAP_BRIGHTNESS_PERCENT] ?: 100).coerceIn(20, 100),
             beepFrequencyHz = (prefs[Keys.BEEP_FREQUENCY_HZ] ?: 1000).coerceIn(500, 4000),
@@ -64,6 +72,22 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun updateShowDataScreen(enabled: Boolean) {
         context.dataStore.edit { it[Keys.SHOW_DATA_SCREEN] = enabled }
+    }
+
+    suspend fun updateShowSlateBefore(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.SHOW_SLATE_BEFORE] = enabled }
+    }
+
+    suspend fun updateSlateBeforeSeconds(seconds: Int) {
+        context.dataStore.edit { it[Keys.SLATE_BEFORE_SECONDS] = seconds.coerceIn(1, 5) }
+    }
+
+    suspend fun updateShowSlateAfter(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.SHOW_SLATE_AFTER] = enabled }
+    }
+
+    suspend fun updateSlateAfterSeconds(seconds: Int) {
+        context.dataStore.edit { it[Keys.SLATE_AFTER_SECONDS] = seconds.coerceIn(1, 5) }
     }
 
     suspend fun updateUseCustomBrightness(enabled: Boolean) {

@@ -1,9 +1,9 @@
 # État du projet — CamSync
 
-- **Dernière mise à jour** : 2026-12-19 (Session 02 en cours)
-- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, créé et synchronisé)
+- **Dernière mise à jour** : 2026-12-20 (Session 02 — v1.1.0)
+- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, synchronisé, CI GitHub Actions `Build CamSync APK`)
 - **Branche** : `main`
-- **Phase actuelle** : Développement de l’application Android (cahier des charges UI/UX validé)
+- **Phase actuelle** : v1.1.0 compilée en CI (`CamSync.apk`), prête pour tests terrain FPV / Action-cam
 
 ## Décisions figées
 1. **Nom du projet** : `CamSync` (`com.goulvant.camsync`, Android 10+ / API 29 à 35)
