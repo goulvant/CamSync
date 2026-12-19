@@ -54,8 +54,26 @@ Formule (arrondi **au supérieur** pour ne jamais rater une frame sur la caméra
 - Build : **Gradle (Kotlin DSL)**, APK autonome
 - Dépendances réseau : **aucune** (100 % hors-ligne)
 
-## 7. Points restant à définir (prochaine étape)
-- [ ] **Interface utilisateur** (disposition écran principal, style du compte à rebours THX, champs exacts des données de vol, mode paysage / portrait, thème)
-- [ ] **Déclenchement** (bouton tactile, touche Volume, délai optionnel avant départ)
-- [ ] **Réglages avancés** (luminosité forcée 100 %, fréquence du bip, compensation latence audio en ms, activation/désactivation de l’écran d’infos)
-- [ ] **Nom du package Android** (ex. `com.goulvant.camsync`) et SDK min/target
+## 7. Interface utilisateur, déclenchement & réglages (validés)
+- **Orientation** : adaptative (portrait et paysage selon la rotation du téléphone).
+- **Écran principal / données de base** :
+  - Champs : **Date & Heure automatiques**, **N° de vol** (avec bouton rapide `+1`), **Lieu / Spot**, **Drone / Quad**, **Pilote**, **Remarques / Notes libres**.
+  - Menu déroulant **FPS action-cam** (`30`, `60`, `100`, `120` fps) mémorisé.
+  - Affichage avant/après le clap **activé par défaut**, mais **désactivable** dans les paramètres.
+- **Déclenchement** :
+  - **Bouton tactile** bien visible à l’écran.
+  - **Touche Volume physique** (Volume + / Volume -) pour déclencher sans regarder ou avec des gants.
+  - **Délai optionnel avant départ** (ex. `0 s`, `2 s`, `3 s`, `5 s`) configurable.
+- **Styles du compte à rebours `3 - 2 - 1`** (sélectionnables dans les paramètres) :
+  1. **IMAX 3D** *(par défaut)* : chiffres 3D extrudés en perspective qui avancent vers l’écran, halo bleu/cyan et flux lumineux.
+  2. **Cinéma classique** : réticule SMPTE, double cercle concentrique, balayage radar (1 tour/s) et grand chiffre blanc.
+  3. **Moderne / épuré** : grand chiffre haute lisibilité + anneau de progression fluide sur fond noir OLED.
+- **Paramètres du logiciel** (tous persistés localement) :
+  - **Luminosité pendant le clap** : `100 %` par défaut, paramétrable (curseur 20 %–100 % ou luminosité système).
+  - **Écran de données avant/après le clap** : activé par défaut, paramétrable (on/off).
+  - **Fréquence du bip** : `1000 Hz` par défaut (standard cinéma/broadcast), personnalisable (ex. `500`–`4000 Hz`).
+  - **Compensation de latence audio** : `0 ms` par défaut, réglable (`-100 ms` à `+100 ms`) avec **explications et conseils de calibration** intégrés dans l’écran Paramètres.
+- **Identité Android** :
+  - Package : `com.goulvant.camsync`
+  - `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`
+  - Plateforme : Android uniquement (APK autonome gratuit).
