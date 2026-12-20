@@ -21,7 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.goulvant.camsync.data.AppSettings
 import com.goulvant.camsync.data.CountdownStyle
 import com.goulvant.camsync.engine.ClapPhase
+import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.PI
@@ -67,9 +72,6 @@ fun ClapSequenceOverlay(
     onCancel: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val slateTimestamp = remember(phase is ClapPhase.DataSlateBefore, phase is ClapPhase.DataSlateAfter) {
-        LocalDateTime.now()
-    }
 
     Box(
         modifier = Modifier
@@ -116,10 +118,7 @@ fun ClapSequenceOverlay(
             }
 
             is ClapPhase.DataSlateBefore, is ClapPhase.DataSlateAfter -> {
-                FullScreenDataSlate(
-                    settings = settings,
-                    timestamp = slateTimestamp
-                )
+                FullScreenDataSlate(settings = settings)
             }
 
             is ClapPhase.Countdown -> {
@@ -160,12 +159,19 @@ fun ClapSequenceOverlay(
 
 @Composable
 private fun FullScreenDataSlate(
-    settings: AppSettings,
-    timestamp: LocalDateTime
+    settings: AppSettings
 ) {
     val dateFormatter = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
     val info = settings.flightInfo
+
+    var timestamp by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            timestamp = LocalDateTime.now()
+            delay(100L)
+        }
+    }
 
     Box(
         modifier = Modifier
