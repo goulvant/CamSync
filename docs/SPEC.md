@@ -59,7 +59,7 @@ Formule (arrondi **au supérieur** pour ne jamais rater une frame sur la caméra
 - **Écran principal / données de base** :
   - Champs : **Date & Heure automatiques**, **N° de VIDÉO** (avec boutons `-` / `+1`), **Lieu / Spot**, **Drone / Quad**, **Pilote**, **Remarques / Notes libres** (saisie locale synchrone compatible GBoard).
   - Barre supérieure : icône **CamSync** (biohazard + objectif +75 %) + nom + badge style + logo pilote **RanxFPV** centré + icône Paramètres.
-  - **Ardoise Info plein écran** intégrée à la séquence de clap : affichée **2 s avant** le `3-2-1` et **2 s après** les 5 frames noires par défaut (chacune activable par case à cocher avec durée `1–5 s` dans les paramètres).
+  - **Ardoise Info plein écran** intégrée à la séquence de clap : affichée **2 s avant** le `3-2-1` et **2 s après** les 5 frames noires par défaut, avec **horloge temps réel** (chacune activable par case à cocher avec durée `1–5 s` dans les paramètres).
 - **Déclenchement** :
   - **Bouton tactile** bien visible à l’écran.
   - **Touche Volume physique** (Volume + / Volume -) pour déclencher sans regarder ou avec des gants.
@@ -73,9 +73,10 @@ Formule (arrondi **au supérieur** pour ne jamais rater une frame sur la caméra
   - **Écran de données avant/après le clap** : activé par défaut, paramétrable (on/off).
   - **Fréquence du bip** : `1000 Hz` par défaut (standard cinéma/broadcast), personnalisable (ex. `500`–`4000 Hz`).
   - **Compensation de latence audio** : `0 ms` par défaut, réglable (`-100 ms` à `+100 ms`) avec **explications et conseils de calibration** intégrés dans l’écran Paramètres.
-  - **Pied de page Paramètres** : logo + lien cliquable **RanxFPV** vers YouTube (`https://www.youtube.com/@RanxFPV`) + numéro de version (`v1.1.0`).
-- **Identité Android** :
-  - APK distribuable : **`CamSync.apk`**
+  - **Pied de page Paramètres** : logo + lien cliquable **RanxFPV** vers YouTube (`https://www.youtube.com/@RanxFPV`) + numéro de version dynamique (`BuildConfig.VERSION_NAME`, actuellement `v1.1.1`).
+- **Identité Android & Signature** :
+  - APK distribuable : **`CamSync.apk`** (compilé automatiquement via GitHub Actions)
+  - Signature : clé variable (`debug`) pendant la phase de tests/affinage ; passage en **clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release** lors de la première publication officielle.
   - Package : `com.goulvant.camsync`
   - `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`
   - Plateforme : Android uniquement (APK autonome gratuit).
