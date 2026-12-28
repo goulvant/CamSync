@@ -1,6 +1,6 @@
 ---
 name: camsync
-description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.1.1 (com.goulvant.camsync), CI GitHub Actions (CamSync.apk), dépôt privé (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
+description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.1.1 (com.goulvant.camsync), CI GitHub Actions (clé fixe PKCS#12, CamSync.apk), Release publique v1.1.1 (CamSync.apk + Notice_CamSync_v1.1.1.pdf), dépôt public (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / suivi.md / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
 ---
 
 # CamSync — Application Android de clap numérique FPV
@@ -70,7 +70,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 - **Dépôt public** : `https://github.com/goulvant/CamSync` (branche `main`).
 - **Dossier local (PC initial)** : `<workspace>\CamSync` *(ex. dossier `scratch\CamSync` d’Antigravity — chemin exact conservé dans le skill personnel privé)*.
 - **Tutoriel HTML autonome de reprise** : `%USERPROFILE%\Downloads\CamSync_Reprise_Autre_PC.html`.
-- **Structure `.handoff/`** : `README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` (`session-01`, `session-02`), `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`.
+- **Structure `.handoff/` & suivi** : `suivi.md`, `README.md` (notice complète), `docs/Notice_CamSync_v1.1.1.pdf`, `docs/assets/`, `.handoff/` (`README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` : `session-01` à `session-03`, `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`).
 - **Important** : toujours faire un `git pull --rebase` (ou vérifier `origin/main`) avant de pousser depuis un autre PC afin de ne jamais écraser le travail d’une session précédente.
 
 ### Protocole « sauvegarde de transfert »
@@ -80,9 +80,8 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 4. Copier dans `.handoff/skills/` toute nouvelle skill ou règle spécifique au projet.
 5. Exécuter `.handoff/scripts/save-handoff.ps1` (commit horodaté + push sur `origin/main`).
 
-## 5. État actuel & prochaine étape (`v1.1.1`)
-- **Version actuelle** : `v1.1.1` (compilée automatiquement en CI : `CamSync.apk`).
+## 5. État actuel & prochaine étape (`v1.1.1` — 28/12/2026)
+- **Version actuelle** : **`v1.1.1` publiée en GitHub Release** (`https://github.com/goulvant/CamSync/releases/tag/v1.1.1`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne) et **`Notice_CamSync_v1.1.1.pdf`** (3 pages A4) ; dépôt **public**.
 - **Prochaine étape** :
-  - Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
-  - Affiner l’UI ou les réglages selon le retour terrain.
-  - Mettre en place le **keystore de signature fixe** (Secrets GitHub) et publier la première **GitHub Release** quand la version sera jugée prête à distribuer.
+  - Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam et recueillir les retours des premiers testeurs.
+  - Affiner l’UI ou les réglages selon les retours et publier `v1.1.2` / `v1.2.0` (signées automatiquement avec la même clé fixe).
