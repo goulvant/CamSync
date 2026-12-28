@@ -1,9 +1,9 @@
 # Suivi du projet — CamSync
 
-- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, branche `main`)
+- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, branche `main`)
 - **Version actuelle** : `v1.1.1` (`versionCode = 3`)
-- **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`)
-- **Dernière mise à jour** : 2026-12-28 (récupéré depuis `ac15a86` et enrichi avec l’historique du PC principal)
+- **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`, signé avec clé fixe PKCS#12)
+- **Dernière mise à jour** : 2026-12-28 (publication Release `v1.1.1` et passage du dépôt en public)
 
 ---
 
@@ -68,7 +68,7 @@
 | **Luminosité** | `100 %` forcée pendant le clap par défaut, paramétrable (`20–100 %` ou luminosité système). |
 | **Audio & synchronisation** | `AudioTrack` faible latence, **`1000 Hz`** par défaut (`500–4000 Hz` + bouton test), compensation de latence audio **`0 ms`** par défaut (`-100` à `+100 ms`) avec guide de calibration intégré. |
 | **Identité visuelle** | Icône **Biohazard + Objectif +75 % & REC** (palette RanxFPV) ; logo **RanxFPV** dans l’entête d’accueil et en pied de page cliquable YouTube dans les Paramètres + `vX.Y.Z`. |
-| **Signature & distribution** | Clé variable (`debug`) GitHub Actions pendant la phase de tests. Passage en **clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release** à la publication d’une version officielle. Google Play Store envisageable plus tard (compte 25 \$ à vie, format `.aab`, test fermé 12 testeurs / 14 jours). |
+| **Signature & distribution** | **Clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans) injectée via GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) et sauvegardée hors dépôt. **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé ; dépôt **public**. Google Play Store envisageable plus tard (compte 25 \$ à vie, format `.aab`, test fermé 12 testeurs / 14 jours). |
 
 ---
 
@@ -139,8 +139,8 @@ CamSync/
 
 ## 4. État actuel & prochaines étapes
 
-- **Fait** : `CamSync v1.1.1` complet, compilé automatiquement en CI (`CamSync.apk`), skill `camsync` synchronisé (skill global + `.handoff/skills/camsync/SKILL.md`), `suivi.md` complet et aligné entre les deux PC.
+- **Fait** : `CamSync v1.1.1` publié en **GitHub Release** avec clé de signature fixe (`CamSync.apk` prêt pour des mises à jour futures sans désinstallation), dépôt passé en **public**, chemins locaux retirés des fichiers publics, skill `camsync` synchronisé.
 - **À faire** :
-  1. Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
-  2. Affiner l’interface ou les réglages selon les retours terrain.
-  3. Lors de la décision de publication : configurer la **clé de signature fixe** (`.jks` dans les Secrets GitHub) et créer la première **GitHub Release**.
+  1. Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
+  2. Affiner l’interface ou les réglages selon les retours des testeurs et publier `v1.1.2` / `v1.2.0` avec la même clé fixe.
+  3. Penser à sauvegarder une copie du keystore (`camsync-release.p12`) et de ses identifiants dans un endroit sûr (coffre-fort / gestionnaire de mots de passe).

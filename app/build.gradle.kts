@@ -18,6 +18,29 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val releaseKeystorePath = System.getenv("CAMSYNC_KEYSTORE_PATH")
+    val releaseKeystorePassword = System.getenv("CAMSYNC_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("CAMSYNC_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("CAMSYNC_KEY_PASSWORD")
+    val hasReleaseSigning =
+        !releaseKeystorePath.isNullOrBlank() &&
+            !releaseKeystorePassword.isNullOrBlank() &&
+            !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank() &&
+            file(releaseKeystorePath).exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storeType = "PKCS12"
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -26,9 +49,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sign with debug key by default so the APK is immediately installable for testing/friends.
-            // Replace with a dedicated release keystore before Play Store distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            // Use dedicated fixed release keystore when CI/local env vars are provided;
+            // fall back to debug key for ad-hoc local builds without secrets.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

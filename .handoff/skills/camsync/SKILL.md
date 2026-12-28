@@ -57,7 +57,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
   - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms).
 - **Persistance** : `Preferences DataStore`.
 - **CI/CD** : GitHub Actions (`.github/workflows/build-apk.yml`) → `Build CamSync APK` (génère `CamSync.apk` et `CamSync-debug.apk`).
-- **Signature & Publication** : clé variable (`debug`) GitHub Actions pendant les tests / affinage ; passage à un **keystore fixe (`.jks` dans les Secrets GitHub) + GitHub Release** uniquement lors de la première version officielle publiée.
+- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans) injectée via GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé ; dépôt **public**.
 
 | FPS Action-cam | Durée cible (2 frames) | Écran 60 Hz | Écran 90 Hz | Écran 120 Hz |
 | :--- | :--- | :--- | :--- | :--- |
@@ -67,8 +67,8 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 | **120 fps** | 16,67 ms | 1 img (16,67 ms) | 2 img (22,22 ms) | 2 img (16,67 ms) |
 
 ## 4. Dépôt GitHub & continuité multi-PC
-- **Dépôt privé** : `https://github.com/goulvant/CamSync` (branche `main`).
-- **Dossier local (PC initial)** : `<workspace>\CamSync`.
+- **Dépôt public** : `https://github.com/goulvant/CamSync` (branche `main`).
+- **Dossier local (PC initial)** : `<workspace>\CamSync` *(ex. dossier `scratch\CamSync` d’Antigravity — chemin exact conservé dans le skill personnel privé)*.
 - **Tutoriel HTML autonome de reprise** : `%USERPROFILE%\Downloads\CamSync_Reprise_Autre_PC.html`.
 - **Structure `.handoff/`** : `README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` (`session-01`, `session-02`), `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`.
 - **Important** : toujours faire un `git pull --rebase` (ou vérifier `origin/main`) avant de pousser depuis un autre PC afin de ne jamais écraser le travail d’une session précédente.

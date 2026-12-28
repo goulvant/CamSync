@@ -1,9 +1,9 @@
 # État du projet — CamSync
 
-- **Dernière mise à jour** : 2026-12-20 (fin de Session 02 — `v1.1.1`)
-- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, synchronisé, CI GitHub Actions `Build CamSync APK`)
+- **Dernière mise à jour** : 2026-12-28 (Release `v1.1.1` — clé de signature fixe & dépôt public)
+- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, synchronisé, CI GitHub Actions `Build CamSync APK`)
 - **Branche** : `main`
-- **Phase actuelle** : Application Android `v1.1.1` fonctionnelle, compilée automatiquement en CI (`CamSync.apk`), en phase d’affinage et de tests terrain.
+- **Phase actuelle** : Première release publique `v1.1.1` (`CamSync.apk` signé avec une clé fixe dédiée).
 
 ## Décisions figées
 1. **Nom & identité** : `CamSync` (`com.goulvant.camsync`, APK nommé `CamSync.apk`, Android 10+ / API 29 à 35, Android uniquement pour l’instant).
@@ -28,8 +28,9 @@
    - Fréquence du bip : `1000 Hz` par défaut, paramétrable (`500–4000 Hz` + bouton test).
    - Compensation latence audio : `0 ms` par défaut, paramétrable (`-100` à `+100 ms`) avec guide de calibration intégré.
 6. **Signature & Publication** :
-   - Rester sur la clé variable (`debug`) GitHub Actions pendant toute la phase de tests / affinage.
-   - Passer sur une **clé de signature fixe (`.jks` dans les Secrets GitHub) + GitHub Release** uniquement lorsque l’utilisateur décidera de publier une version officielle.
+   - **Clé de signature fixe PKCS#12** (`camsync`, RSA 2048, validité ~27 ans) stockée dans les Secrets GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) et sauvegardée localement hors dépôt.
+   - Première **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et dépôt passé en **public**.
+   - Les futures mises à jour (`v1.2.x`, etc.) s’installeront **par-dessus** sans perte de réglages tant que la même clé est conservée.
 
 ## Prochaine étape immédiate
 - Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (vérifier l’horloge temps réel sur l’Ardoise Info, la lisibilité face caméra, et mesurer l’éventuel décalage audio/image dans le logiciel de montage).
