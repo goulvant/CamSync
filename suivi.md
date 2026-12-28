@@ -3,16 +3,27 @@
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, branche `main`)
 - **Version actuelle** : `v1.1.1` (`versionCode = 3`)
 - **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`)
-- **Dernière mise à jour** : 2026-12-28 (aligné sur le commit `ef20a09`)
+- **Dernière mise à jour** : 2026-12-28 (récupéré depuis `ac15a86` et enrichi avec l’historique du PC principal)
 
 ---
 
 ## 1. Résumé de la conversation & historique des évolutions
 
-### Session 01 — 19/12/2026 (Cadrage & continuité multi-PC)
+### Session 01 — 19/12/2026 (Cadrage, environnement & continuité multi-PC)
 - Validation de la pertinence du clap numérique visuel + sonore pour synchroniser une **caméra FPV (100 fps, sans audio fiable)** et une **action-cam (30 / 60 / 100 / 120 fps, drone ou B-roll au sol)**.
-- Définition de la séquence de clap de base et du pilotage temps réel par `Choreographer` (*vsync*) + `AudioTrack` faible latence.
-- Mise en place du dépôt GitHub privé et du système de transfert multi-PC `.handoff/`.
+- **Analyse technique & alternatives écartées** :
+  - La différence de FPS (100 vs 30/60) n’induit pas de dérive à elle seule : les vrais enjeux sont **l’absence d’audio exploitable sur la caméra FPV** et la **dérive d’horloge (*clock drift*)** sur les longs plans (un clap de début + optionnellement de fin permet de la corriger).
+  - *Clap physique (mains / bâton)* : sujet au flou de mouvement avec filtre ND en plein soleil et difficile si l’action-cam est loin au sol.
+  - *Synchro gyro / mouvement* : fonctionne uniquement si l’action-cam est embarquée sur le drone (**impossible pour du B-roll au sol**).
+  - *Timecode pro (ex. Tentacle Sync)* : non supporté nativement par les air units FPV.
+  - *Phase / genlock* : impossible entre le téléphone et les caméras, mais le **front montant (Noir → Blanc)** garantit une synchro fiable dès lors que le flash dure au moins 2 frames de la caméra la plus lente.
+  - *Latence audio Android* : le haut-parleur a souvent **30–80 ms** de décalage par rapport à l’écran ; le **flash visuel** reste la référence absolue entre FPV et action-cam.
+- Définition de la séquence de clap de base (`données de base → 3-2-1 THX → 2 noires → 2 blanches + bip uniquement sur ces 2 frames → 5 noires → retour`), du menu déroulant `30 / 60 / 100 / 120 fps` et du pilotage temps réel par `Choreographer` (*vsync*, verrouillage LTPO 120 / 90 / 60 Hz, arrondi `ceil`) + `AudioTrack` faible latence.
+- **Environnement PC principal (initialisation)** :
+  - Git `2.56.1.windows.2` GitHub CLI (`gh`) installé via `winget` et authentifié sur le compte `goulvant`.
+  - Création du dépôt GitHub privé `https://github.com/goulvant/CamSync` (branche `main`), mise en place du système `.handoff/` (`save-handoff.ps1` / `restore-handoff.ps1`, `STATE.md`, `PROMPTS.md`, `AGENTS.md`, `docs/SPEC.md`), premier commit `ea76a95` puis sauvegarde de transfert `967cf79`.
+  - Génération d’un **tutoriel HTML autonome de reprise** : `%USERPROFILE%\Downloads\CamSync_Reprise_Autre_PC.html` (zéro dépendance externe, boutons *Copier* sur chaque commande et sur le prompt de reprise).
+  - *Note* : le renommage automatique de la conversation via l’API interne Antigravity est bloqué par une règle de sécurité locale (à faire manuellement dans la barre latérale).
 
 ### Session 02 — 19–20/12/2026 (UI/UX, `v1.0.0` → `v1.1.0` → `v1.1.1`)
 1. **Conception de l’interface et aperçus interactifs** :
@@ -32,8 +43,12 @@
    - **Horloge temps réel sur l’Ardoise Info** : correction de l’heure figée (rafraîchissement toutes les `100 ms` pendant toute la durée de l’ardoise avant et après le clap).
    - **Google Play Protect** : comportement normal pour un APK hors Play Store ; l’app est 100 % hors-ligne et sans aucune permission sensible.
    - **Clé de signature & Play Store** : conservation de la clé variable pendant les tests/affinage ; passage en clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release lors de la première version publiée.
-5. **Sauvegarde de transfert (`cba0cf9`) & synchronisation (`ef20a09`)** :
-   - Ajout du skill projet `.handoff/skills/camsync/SKILL.md` sur GitHub, vérifié et rapatrié en local le 28/12/2026 (`git pull --ff-only origin main`).
+5. **Sauvegarde de transfert (`cba0cf9`), création du skill `camsync` (`ef20a09`) & consolidation `suivi.md` (25–28/12/2026)** :
+   - **25/12/2026** — Création du skill **`camsync`** aux deux emplacements (contenus strictement identiques) :
+     - Skill personnel global (synchronisé automatiquement dans le dépôt privé de skills) : `<dossier-skills-personnel>/camsync/SKILL.md`.
+     - Copie dans le dépôt projet : `.handoff/skills/camsync/SKILL.md`.
+   - Détection de l’avance de `origin/main` (4 commits de la Session 02 jusqu’à `cba0cf9`) → `git pull --rebase origin main`, mise à niveau des deux copies du skill sur l’état réel **`v1.1.1`**, puis push propre (`ef20a09`).
+   - **28/12/2026** — Vérification complète Git local vs GitHub (`ac15a86`), rapatriement de `suivi.md` (`git pull --ff-only origin main`), vérification d’identité des deux copies de `SKILL.md` (seules les fins de ligne LF/CRLF différaient), puis enrichissement de `suivi.md` avec l’historique et l’environnement du PC principal.
 
 ---
 
@@ -124,7 +139,7 @@ CamSync/
 
 ## 4. État actuel & prochaines étapes
 
-- **Fait** : `CamSync v1.1.1` complet, compilé automatiquement en CI (`CamSync.apk`), dépôt local et GitHub alignés sur `ef20a09`.
+- **Fait** : `CamSync v1.1.1` complet, compilé automatiquement en CI (`CamSync.apk`), skill `camsync` synchronisé (skill global + `.handoff/skills/camsync/SKILL.md`), `suivi.md` complet et aligné entre les deux PC.
 - **À faire** :
   1. Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
   2. Affiner l’interface ou les réglages selon les retours terrain.
