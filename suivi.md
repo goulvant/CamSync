@@ -3,7 +3,7 @@
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, branche `main`)
 - **Version actuelle** : `v1.1.1` (`versionCode = 3`)
 - **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`, signé avec clé fixe PKCS#12)
-- **Dernière mise à jour** : 2026-12-28 (publication Release `v1.1.1` et passage du dépôt en public)
+- **Dernière mise à jour** : 2026-12-28 (clôture Session 03 — Release publique `v1.1.1` + notice PDF & `README.md`)
 
 ---
 
@@ -48,7 +48,22 @@
      - Skill personnel global (synchronisé automatiquement dans le dépôt privé de skills) : `<dossier-skills-personnel>/camsync/SKILL.md`.
      - Copie dans le dépôt projet : `.handoff/skills/camsync/SKILL.md`.
    - Détection de l’avance de `origin/main` (4 commits de la Session 02 jusqu’à `cba0cf9`) → `git pull --rebase origin main`, mise à niveau des deux copies du skill sur l’état réel **`v1.1.1`**, puis push propre (`ef20a09`).
-   - **28/12/2026** — Vérification complète Git local vs GitHub (`ac15a86`), rapatriement de `suivi.md` (`git pull --ff-only origin main`), vérification d’identité des deux copies de `SKILL.md` (seules les fins de ligne LF/CRLF différaient), puis enrichissement de `suivi.md` avec l’historique et l’environnement du PC principal.
+   - **28/12/2026** — Vérification complète Git local vs GitHub (`ac15a86`), rapatriement de `suivi.md` (`git pull --ff-only origin main`), vérification d’identité des deux copies de `SKILL.md` (seules les fins de ligne LF/CRLF différaient), puis enrichissement de `suivi.md` avec l’historique et l’environnement du PC principal (`e7ef8c9`).
+
+### Session 03 — 28/12/2026 (Release publique `v1.1.1`, clé fixe, notice & PDF)
+1. **Clé de signature fixe & confidentialité (`638c4f4`)** :
+   - Génération d’un keystore **PKCS#12** dédié (`camsync`, RSA 2048, validité 10 000 jours / ~27 ans), stocké hors dépôt et sauvegardé dans un coffre-fort hors ligne.
+   - Injection dans les **GitHub Actions Secrets** (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+   - Mise à jour de `app/build.gradle.kts` et `.github/workflows/build-apk.yml` (décodage temporaire dans `$RUNNER_TEMP`, signature release, vérification `apksigner`, suppression en fin de job) — build CI **`52208736687`** vert.
+   - Nettoyage de tous les chemins locaux personnels dans les fichiers du dépôt public.
+2. **Publication de la Release `v1.1.1` & passage en public** :
+   - Création de la **GitHub Release `v1.1.1`** avec **`CamSync.apk`** signé (3,17 Mo).
+   - Passage du dépôt `https://github.com/goulvant/CamSync` en **`PUBLIC`** et ajout de la description du dépôt.
+3. **Nouveaux assets visuels, notice d’utilisation & PDF (`332cc26`)** :
+   - Intégration des nouveaux assets dans `docs/assets/` : `camsync-banner.jpg` (Logo + Titre), `camsync-title.jpg` (Titre seul) et `ranxfpv-logo.png` (Logo pilote).
+   - Rédaction et validation de la **notice d’utilisation complète** (installation, interface, séquence de clap, paramètres, terrain & montage, calibration latence audio, tableau FPS/Hz, signature **RanxFPV** en pied de page).
+   - Remplacement de **`README.md`** par cette notice.
+   - Génération et vérification visuelle page par page du PDF **`docs/Notice_CamSync_v1.1.1.pdf`** (3 pages A4, 836 Ko), puis ajout à la **Release `v1.1.1`** aux côtés de `CamSync.apk`.
 
 ---
 
@@ -94,9 +109,11 @@ CamSync/
 │   ├── STATE.md                         # État exact du projet & décisions figées
 │   ├── PROMPTS.md / README.md
 │   ├── scripts/                         # save-handoff.ps1 & restore-handoff.ps1
-│   ├── sessions/                        # 2026-12-19_session-01.md, 2026-12-20_session-02.md
+│   ├── sessions/                        # session-01 (19/12), session-02 (20/12), session-03 (28/12)
 │   └── skills/camsync/SKILL.md          # Skill projet CamSync synchronisé
 ├── docs/
+│   ├── assets/                          # camsync-banner.jpg, camsync-title.jpg, ranxfpv-logo.png
+│   ├── Notice_CamSync_v1.1.1.pdf        # Notice d’utilisation imprimable (3 pages A4, jointe à la Release)
 │   └── SPEC.md                          # Cahier des charges complet
 ├── app/
 │   ├── build.gradle.kts                 # Config Android (v1.1.1, versionCode 3, BuildConfig)
@@ -128,7 +145,7 @@ CamSync/
 │   ├── libs.versions.toml               # Catalogue des dépendances
 │   └── wrapper/gradle-wrapper.properties
 ├── AGENTS.md                            # Règles projet & protocole sauvegarde de transfert
-├── README.md                            # Présentation rapide du dépôt
+├── README.md                            # Notice d’utilisation complète CamSync v1.1.1
 ├── suivi.md                             # Ce document de suivi
 ├── build.gradle.kts
 ├── gradle.properties
@@ -139,8 +156,7 @@ CamSync/
 
 ## 4. État actuel & prochaines étapes
 
-- **Fait** : `CamSync v1.1.1` publié en **GitHub Release** avec clé de signature fixe (`CamSync.apk`), **notice d’utilisation finale** (remplaçant `README.md` + PDF `docs/Notice_CamSync_v1.1.1.pdf` joint à la Release), nouveaux assets visuels (`docs/assets/camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`), dépôt passé en **public**, chemins locaux retirés des fichiers publics, skill `camsync` synchronisé.
+- **Fait** : `CamSync v1.1.1` publié en **GitHub Release** avec clé de signature fixe (`CamSync.apk`, keystore sauvegardé dans un coffre-fort hors ligne), **notice d’utilisation finale** (remplaçant `README.md` + PDF `docs/Notice_CamSync_v1.1.1.pdf` joint à la Release), nouveaux assets visuels (`docs/assets/camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`), dépôt passé en **public** avec description, chemins locaux retirés, skill `camsync` synchronisé.
 - **À faire** :
-  1. Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
-  2. Affiner l’interface ou les réglages selon les retours des testeurs et publier `v1.1.2` / `v1.2.0` avec la même clé fixe.
-  3. Penser à sauvegarder une copie du keystore (`camsync-release.p12`) et de ses identifiants dans un endroit sûr (coffre-fort / gestionnaire de mots de passe).
+  1. Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam et recueillir les retours des premiers testeurs.
+  2. Affiner l’interface ou les réglages selon les retours terrain et publier `v1.1.2` / `v1.2.0` avec la même clé fixe.
