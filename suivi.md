@@ -1,0 +1,131 @@
+# Suivi du projet — CamSync
+
+- **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (privé, branche `main`)
+- **Version actuelle** : `v1.1.1` (`versionCode = 3`)
+- **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`)
+- **Dernière mise à jour** : 2026-12-28 (aligné sur le commit `ef20a09`)
+
+---
+
+## 1. Résumé de la conversation & historique des évolutions
+
+### Session 01 — 19/12/2026 (Cadrage & continuité multi-PC)
+- Validation de la pertinence du clap numérique visuel + sonore pour synchroniser une **caméra FPV (100 fps, sans audio fiable)** et une **action-cam (30 / 60 / 100 / 120 fps, drone ou B-roll au sol)**.
+- Définition de la séquence de clap de base et du pilotage temps réel par `Choreographer` (*vsync*) + `AudioTrack` faible latence.
+- Mise en place du dépôt GitHub privé et du système de transfert multi-PC `.handoff/`.
+
+### Session 02 — 19–20/12/2026 (UI/UX, `v1.0.0` → `v1.1.0` → `v1.1.1`)
+1. **Conception de l’interface et aperçus interactifs** :
+   - Validation de l’orientation adaptative (portrait & paysage), des champs d’information, du déclenchement (bouton tactile + touche Volume + délai optionnel) et des paramètres.
+   - Comparaison interactive des styles de compte à rebours : **Cinéma classique** et **Moderne / épuré** conservés ; **Minimaliste pur** écarté ; création et validation du style **IMAX 3D** (chiffres 3D extrudés en perspective qui avancent vers l’écran) choisi **par défaut**.
+2. **Génération du projet Android `v1.0.0` (`22c0a1e`)** :
+   - Création de la structure Gradle Kotlin DSL + Jetpack Compose + moteur `Choreographer` / `AudioTrack` + persistance `Preferences DataStore` + tests unitaires.
+   - Ajout du workflow **GitHub Actions** (`.github/workflows/build-apk.yml`) pour compiler les APK dans le cloud (Java/SDK Android non installés sur le PC).
+3. **Retours du premier test téléphone & `v1.1.0` (`1d6193e`)** :
+   - **Nom de l’APK** : artefact renommé en **`CamSync.apk`** (et `CamSync-debug.apk`).
+   - **Clavier GBoard** : correction du saut de curseur et des lettres perdues en passant le formulaire d’édition sur un **état local synchrone** (sauvegarde à la validation/fermeture).
+   - **Libellé `VOL` → `VIDÉO`** : renommé partout pour éviter toute confusion avec le volume.
+   - **Ardoise Info plein écran** : ajoutée **2 s avant** le `3-2-1` et **2 s après** les 5 frames noires par défaut, avec section **« Ardoise Info »** dans les Paramètres (case à cocher + menu déroulant `1–5 s` pour Avant et pour Après).
+   - **Nouvelle icône CamSync** : création de l’icône **Biohazard + Objectif Caméra +75 % & REC** dans la palette et les textures exactes du logo pilote **RanxFPV** (acier bleu brossé, carbone, circuits argentés, rouge cramoisi).
+   - **Branding RanxFPV** : logo pilote centré dans la barre d’entête d’accueil (sans augmenter sa hauteur) et ajouté en petit tout en bas des Paramètres (hors cadre) avec lien cliquable vers YouTube (`https://www.youtube.com/@RanxFPV`) + numéro de version dynamique.
+4. **Correctif `v1.1.1` (`10a2ceb`) & clarifications** :
+   - **Horloge temps réel sur l’Ardoise Info** : correction de l’heure figée (rafraîchissement toutes les `100 ms` pendant toute la durée de l’ardoise avant et après le clap).
+   - **Google Play Protect** : comportement normal pour un APK hors Play Store ; l’app est 100 % hors-ligne et sans aucune permission sensible.
+   - **Clé de signature & Play Store** : conservation de la clé variable pendant les tests/affinage ; passage en clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release lors de la première version publiée.
+5. **Sauvegarde de transfert (`cba0cf9`) & synchronisation (`ef20a09`)** :
+   - Ajout du skill projet `.handoff/skills/camsync/SKILL.md` sur GitHub, vérifié et rapatrié en local le 28/12/2026 (`git pull --ff-only origin main`).
+
+---
+
+## 2. Décisions prises
+
+| Sujet | Décision validée |
+| :--- | :--- |
+| **Plateforme** | **Android uniquement** (`minSdk 29` / Android 10+, `targetSdk 35`, `compileSdk 35`). Pas de portage iOS (coût Apple Developer 99 \$/an et contrainte de distribution). |
+| **Autonomie / Confidentialité** | 100 % hors-ligne, aucune pub, aucun compte, **aucune permission Internet**. |
+| **Orientation** | Adaptative (**portrait et paysage** selon la rotation du téléphone). |
+| **Champs de l’ardoise** | Date & Heure automatiques (temps réel), **N° de `VIDÉO`** (avec boutons `-` / `+1`), Lieu / Spot, Drone / Quad, Pilote, Remarques / Notes libres. |
+| **Ardoise Info** | Affichée **2 s avant** le compte à rebours et **2 s après** les 5 frames noires par défaut ; configurable séparément (case à cocher + durée `1–5 s`). |
+| **Séquence de clap** | `[Délai optionnel]` → `[Ardoise Info avant]` → `3 - 2 - 1` → **2 frames noires** → **2 frames blanches + bip uniquement sur ces 2 frames** → **5 frames noires** → `[Ardoise Info après]` → retour accueil. |
+| **Styles `3 - 2 - 1`** | **IMAX 3D** *(par défaut)*, **Cinéma classique**, **Moderne / épuré** (sélectionnables dans les Paramètres). |
+| **Cadence action-cam** | Menu déroulant mémorisé : **`30`**, **`60`**, **`100`**, **`120` fps**. |
+| **Déclenchement** | Bouton tactile principal + **touche Volume physique** (`Volume +` / `Volume -`) + délai optionnel avant départ (`0 / 2 / 3 / 5 s`). |
+| **Luminosité** | `100 %` forcée pendant le clap par défaut, paramétrable (`20–100 %` ou luminosité système). |
+| **Audio & synchronisation** | `AudioTrack` faible latence, **`1000 Hz`** par défaut (`500–4000 Hz` + bouton test), compensation de latence audio **`0 ms`** par défaut (`-100` à `+100 ms`) avec guide de calibration intégré. |
+| **Identité visuelle** | Icône **Biohazard + Objectif +75 % & REC** (palette RanxFPV) ; logo **RanxFPV** dans l’entête d’accueil et en pied de page cliquable YouTube dans les Paramètres + `vX.Y.Z`. |
+| **Signature & distribution** | Clé variable (`debug`) GitHub Actions pendant la phase de tests. Passage en **clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release** à la publication d’une version officielle. Google Play Store envisageable plus tard (compte 25 \$ à vie, format `.aab`, test fermé 12 testeurs / 14 jours). |
+
+---
+
+## 3. Structure du logiciel
+
+### Stack technique
+- **Langage** : Kotlin `2.1.0`
+- **UI** : Jetpack Compose (Material 3, BOM `2024.12.01`)
+- **Build** : Gradle `8.11.1` (Kotlin DSL), AGP `8.7.3`, JDK 17
+- **Persistance** : `Preferences DataStore` (`1.1.1`)
+- **Synchronisation écran / audio** : `Choreographer` (*vsync*), `preferredDisplayModeId` / `preferredRefreshRate` (LTPO), `AudioTrack` (`MODE_STATIC`, `PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz)
+- **Formule de durée d’affichage** (arrondi au supérieur `ceil`) :
+  - `nbFramesEcran = ceil((nbFramesCamera * screenHz) / actionCamFps - 1e-6)`
+  - Priorité de verrouillage : multiple exact le plus élevé (`120 Hz` > `90 Hz` > `60 Hz`).
+
+### Arborescence du dépôt
+
+```text
+CamSync/
+├── .github/workflows/
+│   └── build-apk.yml                    # CI GitHub Actions : tests + build + upload CamSync.apk
+├── .handoff/                            # Continuité multi-PC
+│   ├── STATE.md                         # État exact du projet & décisions figées
+│   ├── PROMPTS.md / README.md
+│   ├── scripts/                         # save-handoff.ps1 & restore-handoff.ps1
+│   ├── sessions/                        # 2026-12-19_session-01.md, 2026-12-20_session-02.md
+│   └── skills/camsync/SKILL.md          # Skill projet CamSync synchronisé
+├── docs/
+│   └── SPEC.md                          # Cahier des charges complet
+├── app/
+│   ├── build.gradle.kts                 # Config Android (v1.1.1, versionCode 3, BuildConfig)
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml      # Config écran & zéro permission Internet
+│       │   ├── java/com/goulvant/camsync/
+│       │   │   ├── MainActivity.kt              # Orchestration, plein écran immersif, touches Volume
+│       │   │   ├── data/
+│       │   │   │   ├── CamSyncModels.kt         # Enums & data classes (ActionCamFps, CountdownStyle, AppSettings, FlightInfo)
+│       │   │   │   └── SettingsRepository.kt    # Persistance locale Preferences DataStore
+│       │   │   ├── engine/
+│       │   │   │   ├── ClapTimingCalculator.kt      # Calcul exact des frames écran (ceil) & choix Hz
+│       │   │   │   ├── DisplayRefreshController.kt  # Verrouillage LTPO & luminosité temporaire
+│       │   │   │   ├── LowLatencyBeepPlayer.kt      # Générateur PCM sinusoïdal AudioTrack (micro-fondu 1 ms)
+│       │   │   │   └── ClapSequenceController.kt    # Machine à états temps réel pilotée par Choreographer
+│       │   │   └── ui/
+│       │   │       ├── theme/Theme.kt           # Thème sombre CamSync
+│       │   │       ├── clap/CountdownCanvas.kt  # Ardoise Info temps réel + 3 styles (IMAX 3D, Classique, Moderne)
+│       │   │       ├── home/HomeScreen.kt       # Accueil adaptatif, entête logos, saisie synchrone GBoard, bouton CLAP
+│       │   │       └── settings/SettingsScreen.kt # Paramètres, Ardoise Info, audio + guide, footer RanxFPV YouTube
+│       │   └── res/
+│       │       ├── drawable-nodpi/              # ic_camsync_logo.png, ic_launcher_foreground_img.png, ic_ranxfpv_logo.png
+│       │       ├── mipmap-*/                    # Icônes d’application toutes densités + adaptatives v26
+│       │       └── values/                      # strings.xml, themes.xml
+│       └── test/java/com/goulvant/camsync/engine/
+│           └── ClapTimingCalculatorTest.kt      # Tests unitaires de la matrice FPS / Hz
+├── gradle/
+│   ├── libs.versions.toml               # Catalogue des dépendances
+│   └── wrapper/gradle-wrapper.properties
+├── AGENTS.md                            # Règles projet & protocole sauvegarde de transfert
+├── README.md                            # Présentation rapide du dépôt
+├── suivi.md                             # Ce document de suivi
+├── build.gradle.kts
+├── gradle.properties
+└── settings.gradle.kts
+```
+
+---
+
+## 4. État actuel & prochaines étapes
+
+- **Fait** : `CamSync v1.1.1` complet, compilé automatiquement en CI (`CamSync.apk`), dépôt local et GitHub alignés sur `ef20a09`.
+- **À faire** :
+  1. Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
+  2. Affiner l’interface ou les réglages selon les retours terrain.
+  3. Lors de la décision de publication : configurer la **clé de signature fixe** (`.jks` dans les Secrets GitHub) et créer la première **GitHub Release**.
