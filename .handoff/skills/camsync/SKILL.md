@@ -57,7 +57,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
   - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms).
 - **Persistance** : `Preferences DataStore`.
 - **CI/CD** : GitHub Actions (`.github/workflows/build-apk.yml`) → `Build CamSync APK` (génère `CamSync.apk` et `CamSync-debug.apk`).
-- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans) injectée via GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé ; dépôt **public**.
+- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans) injectée via GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `README.md` remplacé par la notice complète ; assets visuels dans `docs/assets/` (`camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`) ; dépôt **public**.
 
 | FPS Action-cam | Durée cible (2 frames) | Écran 60 Hz | Écran 90 Hz | Écran 120 Hz |
 | :--- | :--- | :--- | :--- | :--- |

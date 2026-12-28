@@ -3,7 +3,7 @@
 - **Dernière mise à jour** : 2026-12-28 (Release `v1.1.1` — clé de signature fixe & dépôt public)
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, synchronisé, CI GitHub Actions `Build CamSync APK`)
 - **Branche** : `main`
-- **Phase actuelle** : Première release publique `v1.1.1` (`CamSync.apk` signé avec une clé fixe dédiée).
+- **Phase actuelle** : Première release publique `v1.1.1` (`CamSync.apk` signé avec clé fixe + notice d’utilisation `README.md` & `docs/Notice_CamSync_v1.1.1.pdf`).
 
 ## Décisions figées
 1. **Nom & identité** : `CamSync` (`com.goulvant.camsync`, APK nommé `CamSync.apk`, Android 10+ / API 29 à 35, Android uniquement pour l’instant).
@@ -29,7 +29,7 @@
    - Compensation latence audio : `0 ms` par défaut, paramétrable (`-100` à `+100 ms`) avec guide de calibration intégré.
 6. **Signature & Publication** :
    - **Clé de signature fixe PKCS#12** (`camsync`, RSA 2048, validité ~27 ans) stockée dans les Secrets GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) et sauvegardée localement hors dépôt.
-   - Première **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et dépôt passé en **public**.
+   - Première **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` ; dépôt passé en **public** ; nouveaux assets visuels dans `docs/assets/` (`camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`).
    - Les futures mises à jour (`v1.2.x`, etc.) s’installeront **par-dessus** sans perte de réglages tant que la même clé est conservée.
 
 ## Prochaine étape immédiate

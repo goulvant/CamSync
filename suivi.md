@@ -139,7 +139,7 @@ CamSync/
 
 ## 4. État actuel & prochaines étapes
 
-- **Fait** : `CamSync v1.1.1` publié en **GitHub Release** avec clé de signature fixe (`CamSync.apk` prêt pour des mises à jour futures sans désinstallation), dépôt passé en **public**, chemins locaux retirés des fichiers publics, skill `camsync` synchronisé.
+- **Fait** : `CamSync v1.1.1` publié en **GitHub Release** avec clé de signature fixe (`CamSync.apk`), **notice d’utilisation finale** (remplaçant `README.md` + PDF `docs/Notice_CamSync_v1.1.1.pdf` joint à la Release), nouveaux assets visuels (`docs/assets/camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`), dépôt passé en **public**, chemins locaux retirés des fichiers publics, skill `camsync` synchronisé.
 - **À faire** :
   1. Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam (horloge temps réel sur l’Ardoise Info, lisibilité face caméra, mesure du décalage audio/image dans le logiciel de montage).
   2. Affiner l’interface ou les réglages selon les retours des testeurs et publier `v1.1.2` / `v1.2.0` avec la même clé fixe.
