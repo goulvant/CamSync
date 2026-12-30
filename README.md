@@ -1,6 +1,6 @@
 ![CamSync — Clap numérique FPV](docs/assets/camsync-banner.jpg)
 
-# Notice d’utilisation — CamSync v1.1.1
+# Notice d’utilisation — CamSync v1.2
 
 *Application Android autonome de clap de cinéma numérique pour pilotes FPV.*
 
@@ -139,7 +139,7 @@ Accessibles via la roue dentée en haut à droite :
 | **Audio & Synchronisation** | Fréquence du bip | **1000 Hz** | `500 à 4000 Hz` (pas de `100 Hz`) + bouton **Tester le bip** |
 | **Audio & Synchronisation** | Compensation latence audio | **0 ms** | `-100 à +100 ms` + boutons fins **`-1 ms`**, **`0 ms`**, **`+1 ms`** |
 
-En bas de l’écran Paramètres figurent le lien cliquable vers la chaîne YouTube **RanxFPV** et le numéro de version exact installé (`CamSync v1.1.1`).
+En bas de l’écran Paramètres figurent le lien cliquable vers la chaîne YouTube **RanxFPV** et le numéro de version exact installé (`CamSync v1.2`).
 
 ---
 
@@ -199,6 +199,6 @@ $$\text{nbFramesEcran} = \left\lceil \frac{2000}{\text{actionCamFps}} \times \fr
 
 **Auteur : RanxFPV**  
 [YouTube @RanxFPV](https://www.youtube.com/@RanxFPV) · [Dépôt GitHub CamSync](https://github.com/goulvant/CamSync)  
-*CamSync v1.1.1*
+*CamSync v1.2*
 
 </div>

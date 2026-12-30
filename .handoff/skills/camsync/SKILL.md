@@ -80,8 +80,8 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 4. Copier dans `.handoff/skills/` toute nouvelle skill ou règle spécifique au projet.
 5. Exécuter `.\.handoff\scripts\save-handoff.ps1 -Push` (ajouter `-IncludeCode` si le code ou la CI a changé ; liste blanche + garde-fou anti-secrets).
 
-## 5. État actuel & prochaine étape (`v1.1.1` durci — 30/12/2026)
-- **Version publiée** : **`v1.1.1`** (`https://github.com/goulvant/CamSync/releases/tag/v1.1.1`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne) et **`Notice_CamSync_v1.1.1.pdf`** (3 pages A4) ; dépôt **public**.
-- **Durcissement sécurité terminé (`main`)** : remédiation complète de l’audit DSH (purge historique Git `3B`, CI/CD fail-closed + environnement `release` `2B`, Kotlin `2.4.21` / AGP `8.13.2` / Gradle `8.14.9` `1A`, `APP-01..04`, `SECURITY.md`, rulesets GitHub).
+## 5. État actuel & prochaine étape (`v1.2` — 30/12/2026)
+- **Version publiée** : **`v1.2`** (`versionCode = 4`, `https://github.com/goulvant/CamSync/releases/tag/v1.2`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne), `CamSync.apk.sha256` et **`Notice_CamSync_v1.1.1.pdf`** ; dépôt **public**.
+- **Durcissement sécurité terminé (`main` + `v1.2`)** : remédiation complète de l’audit DSH (purge historique Git `3B`, CI/CD fail-closed + environnement `release` `2B`, `gradle/verification-metadata.xml` SHA-256, Kotlin `2.4.21` / AGP `8.13.2` / Gradle `8.14.9` `1A`, `APP-01..04`, `SECURITY.md`, rulesets GitHub).
 - **Prochaine étape** :
-  - Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) et décider de publier `v1.1.2` (`versionCode = 4`) signée avec la même clé fixe.
+  - Poursuivre les tests terrain de `CamSync.apk` (`v1.2`) et examiner les PR Dependabot compatibles.

@@ -1,9 +1,9 @@
 # Suivi du projet — CamSync
 
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, branche `main`)
-- **Version actuelle** : `v1.1.1` (`versionCode = 3`)
+- **Version actuelle** : `v1.2` (`versionCode = 4`)
 - **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`, signé avec clé fixe PKCS#12)
-- **Dernière mise à jour** : 2026-12-30 (Session 04 — Durcissement sécurité complet suite à l’audit DSH)
+- **Dernière mise à jour** : 2026-12-30 (Session 04 — Durcissement sécurité complet & Release `v1.2`)
 
 ---
 
@@ -75,6 +75,7 @@
   - Montée ciblée (`1A`) : **Kotlin `2.4.21`** (corrige `CVE-2026-53914`), **AGP `8.13.2`**, **Gradle `8.14.9`** (SHA-256 épinglé).
 - **Durcissement Android (`APP-01` à `APP-04`)** : `allowBackup="false"` + règles d’exclusion cloud/D2D, bornage & assainissement des champs Ardoise Info / délai / numéro de vidéo + tests unitaires, protection complète d’`AudioTrack` (flash visuel conservé en mode dégradé), gestion `IOException` sur `DataStore` avec `Snackbar`.
 - **Gouvernance & documentation (`DOC-01`)** : ajout de `SECURITY.md`, mise à jour de `README.md` / `STATE.md` / `SPEC.md`, activation de secret scanning, push protection, Dependabot, private vulnerability reporting, migration des 4 secrets vers `environment: release` et rulesets `protect-main` / `protect-release-tags`.
+- **Intégrité Gradle & Release `v1.2`** : ajout de `gradle/verification-metadata.xml` (442 composants / 757 empreintes SHA-256), passage en **`v1.2` (`versionCode = 4`)** et publication de la GitHub Release `v1.2` (`- Bug Fix` / `- Minor Security Update`).
 
 ---
 
