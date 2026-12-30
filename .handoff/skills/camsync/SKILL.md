@@ -1,6 +1,6 @@
 ---
 name: camsync
-description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.1.1 (com.goulvant.camsync), CI GitHub Actions (clé fixe PKCS#12, CamSync.apk), Release publique v1.1.1 (CamSync.apk + Notice_CamSync_v1.1.1.pdf), dépôt public (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / suivi.md / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
+description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.2 (com.goulvant.camsync), CI GitHub Actions fail-closed (clé fixe PKCS#12, environment release, verification-metadata.xml), Release publique v1.2 (CamSync.apk + CamSync.apk.sha256 + Notice_CamSync_v1.1.1.pdf), règles de sécurité pour les futures versions (issues de l'audit DSH), dépôt public (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / suivi.md / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
 ---
 
 # CamSync — Application Android de clap numérique FPV
@@ -15,7 +15,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
   - La synchro par mouvement/gyro ne fonctionne pas pour du **B-roll au sol** ; le timecode pro n’est pas supporté nativement par les air units FPV. Le clap numérique smartphone est donc la solution la plus fiable et universelle.
   - Le téléphone ne peut pas faire de *genlock* (phase) avec les caméras, mais maîtrise exactement la **durée** du flash pour garantir sa capture sur au moins 1 image complète (souvent 2+) de la caméra la plus lente. Au montage, on cale le **front montant (Noir → Blanc)**.
 
-## 2. Séquence & spécifications fonctionnelles (`v1.1.1`)
+## 2. Séquence & spécifications fonctionnelles (`v1.2`)
 
 ### Séquence de clap complète
 1. **Délai optionnel avant départ** (`0 / 2 / 3 / 5 s`).
@@ -49,15 +49,15 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 - **Compensation latence audio** : `0 ms` par défaut, paramétrable (`-100` à `+100 ms`) avec guide de calibration intégré. *(Le haut-parleur Android ayant souvent 30–80 ms de latence par rapport à l’affichage, le flash visuel reste la référence absolue entre FPV et action-cam.)*
 
 ## 3. Architecture technique
-- **Langage / UI** : Kotlin + Jetpack Compose (Material 3), Gradle (Kotlin DSL).
+- **Langage / UI** : Kotlin `2.4.21` + Jetpack Compose (Material 3, BOM `2024.12.01`), AGP `8.13.2`, Gradle `8.14.9` (Kotlin DSL, `distributionSha256Sum` épinglé, `compileSdk = 35`, `targetSdk = 35`, `minSdk = 29`).
 - **Moteur temps réel** :
   - `Choreographer` (comptage des *vsync* réels, jamais de `delay()`).
   - `DisplayRefreshController` : verrouillage LTPO sur la fréquence fixe multiple la plus élevée possible (**120 Hz** > **90 Hz** > **60 Hz**) pendant le clap.
   - `ClapTimingCalculator` + tests unitaires `ClapTimingCalculatorTest` (`nbFramesEcran = ceil((2000 / actionCamFps) * screenHz / 1000)` ; idem `5000` pour les 5 frames noires finales).
-  - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms).
-- **Persistance** : `Preferences DataStore`.
-- **CI/CD** : GitHub Actions (`.github/workflows/build-apk.yml`) → jobs séparés `verify` (tests, lint, R8 non signé sans secrets) et `release` (tags `v*` uniquement, environnement protégé `release`, cache désactivé, vérifications `apksigner` SHA-256 + `aapt2`), actions épinglées par SHA, Dependabot.
-- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée dans l’environnement GitHub `release` (tags `v*`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `SECURITY.md` et `README.md` à jour ; assets visuels dans `docs/assets/` ; dépôt **public**.
+  - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms), protégé contre les exceptions/valeurs extrêmes (`prepare(): Boolean`, `stop()`/`release()` indépendants, clap visuel préservé en cas de panne audio).
+- **Persistance & bornes** : `Preferences DataStore` avec `catch(IOException)` + `safeEdit` (`Snackbar` non bloquant), `CamSyncLimits` + `CamSyncLimitsTest`, `android:allowBackup="false"` + règles d’exclusion `backup_rules.xml` & `data_extraction_rules.xml` (cloud + D2D).
+- **CI/CD & Supply Chain** : GitHub Actions (`.github/workflows/build-apk.yml`) → jobs séparés `verify` (tests, `lintDebug`, R8 non signé sans secrets) et `release` (tags `v*` uniquement, environnement protégé `release`, `--no-build-cache`, vérifications `apksigner` SHA-256 + `aapt2`), 4 actions épinglées par SHA, `permissions: contents: read`, `gradle/verification-metadata.xml` (444 composants / 760 SHA-256), Dependabot hebdomadaire (`github-actions` + `gradle`), Secret scanning + Push protection + Private vulnerability reporting, rulesets `protect-main` et `protect-release-tags`.
+- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée exclusivement dans l’environnement GitHub `release` (tags `v*`, `0` secret au niveau dépôt) ; **GitHub Release `v1.2`** publiée avec `CamSync.apk` signé, `CamSync.apk.sha256` et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `SECURITY.md` et `README.md` (`v1.2`) à jour ; assets visuels dans `docs/assets/` ; dépôt **public**.
 
 | FPS Action-cam | Durée cible (2 frames) | Écran 60 Hz | Écran 90 Hz | Écran 120 Hz |
 | :--- | :--- | :--- | :--- | :--- |
@@ -70,8 +70,19 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 - **Dépôt public** : `https://github.com/goulvant/CamSync` (branche `main`).
 - **Dossier local (PC initial)** : `<workspace>\CamSync` *(ex. dossier `scratch\CamSync` d’Antigravity — chemin exact conservé dans le skill personnel privé)*.
 - **Tutoriel HTML autonome de reprise** : `%USERPROFILE%\Downloads\CamSync_Reprise_Autre_PC.html`.
-- **Structure `.handoff/` & suivi** : `suivi.md`, `README.md` (notice complète), `docs/Notice_CamSync_v1.1.1.pdf`, `docs/assets/`, `.handoff/` (`README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` : `session-01` à `session-03`, `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`).
+- **Structure `.handoff/` & suivi** : `SECURITY.md`, `suivi.md`, `README.md` (notice complète `v1.2`), `docs/Notice_CamSync_v1.1.1.pdf`, `docs/assets/`, `.handoff/` (`README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` : `session-01` à `session-04`, `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`).
+- **Identité Git obligatoire (confidentialité)** : `user.name = "RanxFPV"`, `user.email = "82144047+goulvant@users.noreply.github.com"`.
 - **Important** : toujours faire un `git pull --rebase` (ou vérifier `origin/main`) avant de pousser depuis un autre PC afin de ne jamais écraser le travail d’une session précédente.
+
+### Règles de sécurité obligatoires pour les futures versions (retour d’expérience audit DSH)
+À vérifier systématiquement à **chaque évolution, PR Dependabot ou nouvelle release** :
+1. **Zéro secret ni donnée personnelle dans le dépôt public** : ne jamais utiliser `git add -A` (passer par `save-handoff.ps1` sur liste blanche + scanner anti-secrets) ; conserver `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.pem`, `*.key`, `.env*`, `secrets/`, `/dist/` dans `.gitignore` ; utiliser uniquement l’e-mail GitHub `noreply` et ne jamais mentionner de chemins locaux, adresses e-mail ou gestionnaires de mots de passe dans la doc publique.
+2. **Signature release strictement fail-closed** : ne jamais réintroduire de fallback `debug` sur `buildTypes.release` ; exiger `CAMSYNC_REQUIRE_RELEASE_SIGNING=true` et la présence des 4 secrets dans l’environnement protégé **`release`** (jamais au niveau dépôt, uniquement sur tags `v*`, cache désactivé `--no-build-cache`).
+3. **Intégrité CI & Supply Chain** : garder les actions GitHub épinglées par **SHA complet** (pas de tags mutables `@v4`), `permissions: contents: read` explicite, zéro artefact `CamSync-debug.apk` publié, `distributionSha256Sum` épinglé et `gradle/verification-metadata.xml` maintenu à jour lors de chaque montée de dépendance (Kotlin, AGP, Gradle, AndroidX, Compose).
+4. **Contrôles automatiques de l’APK final** : conserver les vérifications `apksigner verify --print-certs` (empreinte officielle `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`), `aapt2 dump badging` (pas d’`application-debuggable`) et `aapt2 dump permissions` (zéro `INTERNET` / permission dangereuse).
+5. **Hygiène Android / Kotlin** : conserver `android:allowBackup="false"` + `backup_rules.xml` & `data_extraction_rules.xml` (exclusion du DataStore en cloud et transfert D2D), borner et assainir toute nouvelle entrée utilisateur à l’UI **et** à la lecture/écriture DataStore (`CamSyncLimits` + tests unitaires), protéger tout appel matériel (`AudioTrack`, etc.) sans bloquer le clap visuel, et intercepter les `IOException` DataStore.
+6. **Vigilance vulnérabilités & dépendances** : vérifier les avis OSV/Dependabot avant chaque release (ex. `CVE-2026-53914` corrigée par Kotlin `≥ 2.4.20`) et maintenir `SECURITY.md` + `README.md` alignés avec le numéro de version publié.
+7. **Rétrocompatibilité APK** : ne jamais changer `applicationId` (`com.goulvant.camsync`) ni la clé fixe PKCS#12 ; toujours incrémenter `versionCode`.
 
 ### Protocole « sauvegarde de transfert »
 1. Mettre à jour `.handoff/STATE.md`.
