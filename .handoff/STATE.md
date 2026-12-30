@@ -1,6 +1,6 @@
 # État du projet — CamSync
 
-- **Dernière mise à jour** : 2026-12-28 (Release `v1.1.1` — clé de signature fixe & dépôt public)
+- **Dernière mise à jour** : 2026-12-30 (Durcissement sécurité complet suite à l’audit DSH)
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, synchronisé, CI GitHub Actions `Build CamSync APK`)
 - **Branche** : `main`
 - **Phase actuelle** : Première release publique `v1.1.1` (`CamSync.apk` signé avec clé fixe + notice d’utilisation `README.md` & `docs/Notice_CamSync_v1.1.1.pdf`).
@@ -28,11 +28,10 @@
    - Fréquence du bip : `1000 Hz` par défaut, paramétrable (`500–4000 Hz` + bouton test).
    - Compensation latence audio : `0 ms` par défaut, paramétrable (`-100` à `+100 ms`) avec guide de calibration intégré.
 6. **Signature & Publication** :
-   - **Clé de signature fixe PKCS#12** (`camsync`, RSA 2048, validité ~27 ans) stockée dans les Secrets GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) et sauvegardée localement hors dépôt.
+   - **Clé de signature fixe PKCS#12** (`camsync`, RSA 2048, validité ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée dans l’**environnement GitHub protégé `release`** (restreint aux tags `v*`) avec signature **fail-closed** (zéro fallback debug) et vérification automatique `apksigner` + `aapt2`.
    - Première **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` ; dépôt passé en **public** ; nouveaux assets visuels dans `docs/assets/` (`camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`).
-   - Les futures mises à jour (`v1.2.x`, etc.) s’installeront **par-dessus** sans perte de réglages tant que la même clé est conservée.
+   - Les futures mises à jour (`v1.1.2`, `v1.2.x`, etc.) s’installeront **par-dessus** sans perte de réglages tant que la même clé est conservée.
 
 ## Prochaine étape immédiate
-- Tester `CamSync.apk` (`v1.1.1`) sur le terrain avec caméra FPV + action-cam (vérifier l’horloge temps réel sur l’Ardoise Info, la lisibilité face caméra, et mesurer l’éventuel décalage audio/image dans le logiciel de montage).
-- Affiner l’UI ou les réglages selon le retour terrain.
-- Quand la version est jugée prête à distribuer : mettre en place le **keystore de signature fixe** (Secrets GitHub) et publier la première **GitHub Release**.
+- Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam (vérifier l’horloge temps réel sur l’Ardoise Info, la lisibilité face caméra, et mesurer l’éventuel décalage audio/image dans le logiciel de montage).
+- Décider de la publication d’une release `v1.1.2` (ou `v1.2.0`) intégrant les correctifs de sécurité appliqués sur `main`.

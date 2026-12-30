@@ -76,7 +76,7 @@ Formule (arrondi **au supérieur** pour ne jamais rater une frame sur la caméra
   - **Pied de page Paramètres** : logo + lien cliquable **RanxFPV** vers YouTube (`https://www.youtube.com/@RanxFPV`) + numéro de version dynamique (`BuildConfig.VERSION_NAME`, actuellement `v1.1.1`).
 - **Identité Android & Signature** :
   - APK distribuable : **`CamSync.apk`** (compilé automatiquement via GitHub Actions)
-  - Signature : clé variable (`debug`) pendant la phase de tests/affinage ; passage en **clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release** lors de la première publication officielle.
+  - Signature : **clé fixe PKCS#12** (`CN=CamSync`, stockée dans l’environnement GitHub protégé `release` restreint aux tags `v*`, signature CI fail-closed avec vérification d’empreinte SHA-256 `apksigner` et contrôle `aapt2`).
   - Package : `com.goulvant.camsync`
   - `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`
   - Plateforme : Android uniquement (APK autonome gratuit).

@@ -3,7 +3,7 @@
 - **Dépôt GitHub** : `https://github.com/goulvant/CamSync` (public, branche `main`)
 - **Version actuelle** : `v1.1.1` (`versionCode = 3`)
 - **Package Android** : `com.goulvant.camsync` (APK distribuable : `CamSync.apk`, signé avec clé fixe PKCS#12)
-- **Dernière mise à jour** : 2026-12-28 (clôture Session 03 — Release publique `v1.1.1` + notice PDF & `README.md`)
+- **Dernière mise à jour** : 2026-12-30 (Session 04 — Durcissement sécurité complet suite à l’audit DSH)
 
 ---
 
@@ -42,7 +42,7 @@
 4. **Correctif `v1.1.1` (`10a2ceb`) & clarifications** :
    - **Horloge temps réel sur l’Ardoise Info** : correction de l’heure figée (rafraîchissement toutes les `100 ms` pendant toute la durée de l’ardoise avant et après le clap).
    - **Google Play Protect** : comportement normal pour un APK hors Play Store ; l’app est 100 % hors-ligne et sans aucune permission sensible.
-   - **Clé de signature & Play Store** : conservation de la clé variable pendant les tests/affinage ; passage en clé fixe (`.jks` dans les Secrets GitHub) + GitHub Release lors de la première version publiée.
+   - **Clé de signature & Play Store** : conservation de la clé variable pendant les tests/affinage ; passage prévu en clé fixe lors de la première version publiée *(finalisé en **PKCS#12** lors de la Session 03)*.
 5. **Sauvegarde de transfert (`cba0cf9`), création du skill `camsync` (`ef20a09`) & consolidation `suivi.md` (25–28/12/2026)** :
    - **25/12/2026** — Création du skill **`camsync`** aux deux emplacements (contenus strictement identiques) :
      - Skill personnel global (synchronisé automatiquement dans le dépôt privé de skills) : `<dossier-skills-personnel>/camsync/SKILL.md`.
@@ -64,6 +64,17 @@
    - Rédaction et validation de la **notice d’utilisation complète** (installation, interface, séquence de clap, paramètres, terrain & montage, calibration latence audio, tableau FPS/Hz, signature **RanxFPV** en pied de page).
    - Remplacement de **`README.md`** par cette notice.
    - Génération et vérification visuelle page par page du PDF **`docs/Notice_CamSync_v1.1.1.pdf`** (3 pages A4, 836 Ko), puis ajout à la **Release `v1.1.1`** aux côtés de `CamSync.apk`.
+
+### Session 04 — 30/12/2026 (Remédiation complète de l’audit de sécurité DSH)
+- **Confidentialité & historique Git (`3B` / `REPO-02`)** : purge complète des adresses e-mail personnelles/pro, chemins locaux et mentions d’outils privés dans l’historique Git (`git-filter-repo`), passage à l’identité publique `RanxFPV` (`users.noreply.github.com`), ajout de `restore-handoff.ps1 -SyncRewrittenHistory` pour réaligner le PC portable.
+- **Sécurité dépôt & scripts (`REPO-01`)** : exclusions étendues dans `.gitignore` (`*.p12`, `*.pfx`, `*.pem`, `*.key`, `.env*`, `secrets/`, `credentials*`, `/dist/`), liste blanche et scanner anti-secrets bloquant dans `save-handoff.ps1` (push explicite via `-Push`).
+- **CI/CD fail-closed & supply chain (`CI-01`, `CI-02`, `CI-03`, `CI-04`, `CI-05`, `CI-06`, `CI-07`)** :
+  - Suppression du fallback debug sur `release`, verrou `CAMSYNC_REQUIRE_RELEASE_SIGNING=true`, vérification obligatoire d’empreinte SHA-256 `apksigner` et de permissions `aapt2`.
+  - Séparation en 2 jobs (`verify` sans secrets sur `main`/PR, `release` uniquement sur tags `v*` dans l’environnement protégé GitHub `release`, sans artefact debug).
+  - Épinglage par SHA de toutes les actions GitHub, ajout de `.github/dependabot.yml`, bloc `permissions: contents: read`.
+  - Montée ciblée (`1A`) : **Kotlin `2.4.21`** (corrige `CVE-2026-53914`), **AGP `8.13.2`**, **Gradle `8.14.9`** (SHA-256 épinglé).
+- **Durcissement Android (`APP-01` à `APP-04`)** : `allowBackup="false"` + règles d’exclusion cloud/D2D, bornage & assainissement des champs Ardoise Info / délai / numéro de vidéo + tests unitaires, protection complète d’`AudioTrack` (flash visuel conservé en mode dégradé), gestion `IOException` sur `DataStore` avec `Snackbar`.
+- **Gouvernance & documentation (`DOC-01`)** : ajout de `SECURITY.md`, mise à jour de `README.md` / `STATE.md` / `SPEC.md`, activation de secret scanning, push protection, Dependabot, private vulnerability reporting, migration des 4 secrets vers `environment: release` et rulesets `protect-main` / `protect-release-tags`.
 
 ---
 

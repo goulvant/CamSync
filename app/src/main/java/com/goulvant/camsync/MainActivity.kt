@@ -8,12 +8,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +43,7 @@ class MainActivity : ComponentActivity() {
 
     private var latestSettings: AppSettings = AppSettings()
     private var isInSettingsScreen: Boolean = false
+    private var onAudioErrorNotify: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,17 +55,35 @@ class MainActivity : ComponentActivity() {
         clapController = ClapSequenceController(
             displayController = displayController,
             beepPlayer = beepPlayer,
-            onClapFinished = { /* automatically returns to HomeScreen */ }
+            onClapFinished = { /* automatically returns to HomeScreen */ },
+            onAudioUnavailable = { onAudioErrorNotify?.invoke() }
         )
 
         setContent {
             CamSyncTheme {
                 val scope = rememberCoroutineScope()
+                val snackbarHostState = remember { SnackbarHostState() }
                 val settings by settingsRepository.settingsFlow.collectAsStateWithLifecycle(
                     initialValue = AppSettings()
                 )
                 val clapPhase by clapController.phase.collectAsStateWithLifecycle()
                 var showSettings by remember { mutableStateOf(false) }
+
+                LaunchedEffect(snackbarHostState) {
+                    onAudioErrorNotify = {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("Audio indisponible : clap visuel exécuté sans bip.")
+                        }
+                    }
+                }
+
+                fun saveSetting(block: suspend () -> Boolean) {
+                    scope.launch {
+                        if (!block()) {
+                            snackbarHostState.showSnackbar("Erreur d’enregistrement des réglages.")
+                        }
+                    }
+                }
 
                 LaunchedEffect(settings) {
                     latestSettings = settings
@@ -91,44 +113,49 @@ class MainActivity : ComponentActivity() {
                             settings = settings,
                             onBack = { showSettings = false },
                             onCountdownStyleChange = { style ->
-                                scope.launch { settingsRepository.updateCountdownStyle(style) }
+                                saveSetting { settingsRepository.updateCountdownStyle(style) }
                             },
                             onShowDataScreenChange = { enabled ->
-                                scope.launch { settingsRepository.updateShowDataScreen(enabled) }
+                                saveSetting { settingsRepository.updateShowDataScreen(enabled) }
                             },
                             onShowSlateBeforeChange = { enabled ->
-                                scope.launch { settingsRepository.updateShowSlateBefore(enabled) }
+                                saveSetting { settingsRepository.updateShowSlateBefore(enabled) }
                             },
                             onSlateBeforeSecondsChange = { sec ->
-                                scope.launch { settingsRepository.updateSlateBeforeSeconds(sec) }
+                                saveSetting { settingsRepository.updateSlateBeforeSeconds(sec) }
                             },
                             onShowSlateAfterChange = { enabled ->
-                                scope.launch { settingsRepository.updateShowSlateAfter(enabled) }
+                                saveSetting { settingsRepository.updateShowSlateAfter(enabled) }
                             },
                             onSlateAfterSecondsChange = { sec ->
-                                scope.launch { settingsRepository.updateSlateAfterSeconds(sec) }
+                                saveSetting { settingsRepository.updateSlateAfterSeconds(sec) }
                             },
                             onUseCustomBrightnessChange = { enabled ->
-                                scope.launch { settingsRepository.updateUseCustomBrightness(enabled) }
+                                saveSetting { settingsRepository.updateUseCustomBrightness(enabled) }
                             },
                             onClapBrightnessPercentChange = { percent ->
-                                scope.launch { settingsRepository.updateClapBrightnessPercent(percent) }
+                                saveSetting { settingsRepository.updateClapBrightnessPercent(percent) }
                             },
                             onVolumeKeyTriggerChange = { enabled ->
-                                scope.launch { settingsRepository.updateVolumeKeyTrigger(enabled) }
+                                saveSetting { settingsRepository.updateVolumeKeyTrigger(enabled) }
                             },
                             onStartDelayChange = { seconds ->
-                                scope.launch { settingsRepository.updateStartDelaySeconds(seconds) }
+                                saveSetting { settingsRepository.updateStartDelaySeconds(seconds) }
                             },
                             onBeepFrequencyChange = { hz ->
-                                scope.launch { settingsRepository.updateBeepFrequencyHz(hz) }
+                                saveSetting { settingsRepository.updateBeepFrequencyHz(hz) }
                             },
                             onTestBeep = { hz ->
-                                beepPlayer.prepare(durationMs = 80.0, frequencyHz = hz)
-                                beepPlayer.play()
+                                if (beepPlayer.prepare(durationMs = 80.0, frequencyHz = hz)) {
+                                    beepPlayer.play()
+                                } else {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("Impossible d’initialiser le bip audio.")
+                                    }
+                                }
                             },
                             onAudioOffsetChange = { offsetMs ->
-                                scope.launch { settingsRepository.updateAudioOffsetMs(offsetMs) }
+                                saveSetting { settingsRepository.updateAudioOffsetMs(offsetMs) }
                             }
                         )
                     } else {
@@ -139,13 +166,13 @@ class MainActivity : ComponentActivity() {
                             settings = settings,
                             currentScreenHz = currentHz,
                             onFpsChange = { fps ->
-                                scope.launch { settingsRepository.updateActionCamFps(fps) }
+                                saveSetting { settingsRepository.updateActionCamFps(fps) }
                             },
                             onDelayChange = { seconds ->
-                                scope.launch { settingsRepository.updateStartDelaySeconds(seconds) }
+                                saveSetting { settingsRepository.updateStartDelaySeconds(seconds) }
                             },
                             onFlightInfoChange = { info ->
-                                scope.launch { settingsRepository.updateFlightInfo(info) }
+                                saveSetting { settingsRepository.updateFlightInfo(info) }
                             },
                             onStartClap = {
                                 clapController.start(settings)
@@ -163,6 +190,11 @@ class MainActivity : ComponentActivity() {
                             onCancel = { clapController.cancel() }
                         )
                     }
+
+                    SnackbarHost(
+                        hostState = snackbarHostState,
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
                 }
             }
         }
@@ -192,6 +224,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        onAudioErrorNotify = null
         super.onDestroy()
         clapController.release()
     }

@@ -56,7 +56,8 @@ sealed interface ClapPhase {
 class ClapSequenceController(
     private val displayController: DisplayRefreshController,
     private val beepPlayer: LowLatencyBeepPlayer,
-    private val onClapFinished: () -> Unit
+    private val onClapFinished: () -> Unit,
+    private val onAudioUnavailable: () -> Unit = {}
 ) {
     private val choreographer: Choreographer = Choreographer.getInstance()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -232,10 +233,14 @@ class ClapSequenceController(
         )
         _activePlan.value = currentPlan
 
-        beepPlayer.prepare(
+        val audioReady = beepPlayer.prepare(
             durationMs = currentPlan.actualFlashDurationMs,
             frequencyHz = settings.beepFrequencyHz
         )
+        if (!audioReady) {
+            // Keep visual clap running because the visual rising edge is the primary sync reference.
+            onAudioUnavailable()
+        }
 
         audioOffsetMs = settings.audioOffsetMs
         preDelayDurationNs = settings.startDelaySeconds * 1_000_000_000L

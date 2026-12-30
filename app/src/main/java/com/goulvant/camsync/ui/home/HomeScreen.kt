@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import com.goulvant.camsync.R
 import com.goulvant.camsync.data.ActionCamFps
 import com.goulvant.camsync.data.AppSettings
+import com.goulvant.camsync.data.CamSyncLimits
 import com.goulvant.camsync.data.FlightInfo
 import com.goulvant.camsync.engine.ClapTimingCalculator
 import com.goulvant.camsync.ui.theme.BorderSubtle
@@ -378,8 +379,15 @@ private fun FlightSlateCard(
                             }
                             IconButton(
                                 onClick = {
-                                    onFlightInfoChange(flightInfo.copy(flightNumber = flightInfo.flightNumber + 1))
+                                    if (flightInfo.flightNumber < CamSyncLimits.MAX_FLIGHT_NUMBER) {
+                                        onFlightInfoChange(
+                                            flightInfo.copy(
+                                                flightNumber = CamSyncLimits.clampFlightNumber(flightInfo.flightNumber + 1)
+                                            )
+                                        )
+                                    }
                                 },
+                                enabled = flightInfo.flightNumber < CamSyncLimits.MAX_FLIGHT_NUMBER,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = "Vidéo +1", modifier = Modifier.size(18.dp))
@@ -417,10 +425,10 @@ private fun FlightSlateCard(
                 fun commitDraft() {
                     onFlightInfoChange(
                         flightInfo.copy(
-                            location = draftLocation.trim(),
-                            drone = draftDrone.trim(),
-                            pilot = draftPilot.trim(),
-                            notes = draftNotes.trim()
+                            location = CamSyncLimits.sanitizeSingleLine(draftLocation.trim()),
+                            drone = CamSyncLimits.sanitizeSingleLine(draftDrone.trim()),
+                            pilot = CamSyncLimits.sanitizeSingleLine(draftPilot.trim()),
+                            notes = CamSyncLimits.sanitizeNotes(draftNotes.trim())
                         )
                     )
                 }
@@ -432,7 +440,7 @@ private fun FlightSlateCard(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = draftLocation,
-                        onValueChange = { draftLocation = it },
+                        onValueChange = { draftLocation = CamSyncLimits.sanitizeSingleLine(it) },
                         label = { Text("Lieu / Spot") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -440,14 +448,14 @@ private fun FlightSlateCard(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = draftDrone,
-                            onValueChange = { draftDrone = it },
+                            onValueChange = { draftDrone = CamSyncLimits.sanitizeSingleLine(it) },
                             label = { Text("Drone / Quad") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = draftPilot,
-                            onValueChange = { draftPilot = it },
+                            onValueChange = { draftPilot = CamSyncLimits.sanitizeSingleLine(it) },
                             label = { Text("Pilote") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -455,7 +463,7 @@ private fun FlightSlateCard(
                     }
                     OutlinedTextField(
                         value = draftNotes,
-                        onValueChange = { draftNotes = it },
+                        onValueChange = { draftNotes = CamSyncLimits.sanitizeNotes(it) },
                         label = { Text("Remarques / Notes") },
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth()

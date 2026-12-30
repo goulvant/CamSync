@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -49,12 +51,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Use dedicated fixed release keystore when CI/local env vars are provided;
-            // fall back to debug key for ad-hoc local builds without secrets.
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            val requireReleaseSigning = System.getenv("CAMSYNC_REQUIRE_RELEASE_SIGNING") == "true"
+            if (requireReleaseSigning && !hasReleaseSigning) {
+                throw GradleException(
+                    "CAMSYNC_REQUIRE_RELEASE_SIGNING=true but release PKCS#12 signing variables/keystore are missing."
+                )
+            }
+            // Never fall back to debug signing on release builds.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
@@ -64,13 +69,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

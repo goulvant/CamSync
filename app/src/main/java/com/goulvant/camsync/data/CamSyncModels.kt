@@ -39,6 +39,40 @@ enum class CountdownStyle(
     }
 }
 
+object CamSyncLimits {
+    const val MIN_FLIGHT_NUMBER = 1
+    const val MAX_FLIGHT_NUMBER = 9999
+    const val MAX_FLIGHT_FIELD_LENGTH = 80
+    const val MAX_FLIGHT_NOTES_LENGTH = 240
+    const val MAX_START_DELAY_SECONDS = 5
+
+    fun sanitizeSingleLine(value: String, maxLength: Int = MAX_FLIGHT_FIELD_LENGTH): String =
+        buildString(value.length.coerceAtMost(maxLength)) {
+            for (ch in value) {
+                if (length >= maxLength) break
+                if (ch.code >= 0x20 && ch.code != 0x7F) {
+                    append(ch)
+                }
+            }
+        }
+
+    fun sanitizeNotes(value: String, maxLength: Int = MAX_FLIGHT_NOTES_LENGTH): String =
+        buildString(value.length.coerceAtMost(maxLength)) {
+            for (ch in value) {
+                if (length >= maxLength) break
+                if (ch == '\n' || (ch.code >= 0x20 && ch.code != 0x7F)) {
+                    append(ch)
+                }
+            }
+        }
+
+    fun clampFlightNumber(value: Int): Int =
+        value.coerceIn(MIN_FLIGHT_NUMBER, MAX_FLIGHT_NUMBER)
+
+    fun clampStartDelaySeconds(value: Int): Int =
+        value.coerceIn(0, MAX_START_DELAY_SECONDS)
+}
+
 data class FlightInfo(
     val flightNumber: Int = 1,
     val location: String = "",

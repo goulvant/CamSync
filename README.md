@@ -11,7 +11,7 @@
 | :--- | :--- |
 | **Plateforme** | Android 10+ (API 29 à 35) |
 | **Fonctionnement** | **100 % hors-ligne** (aucun réseau requis) |
-| **Permissions demandées** | **Aucune** (ni Internet, ni micro, ni caméra, ni localisation) |
+| **Permissions demandées** | **Aucune** par l’app *(ni Internet, ni micro, ni caméra, ni localisation ; seule une permission interne AndroidX de niveau signature est ajoutée automatiquement)* |
 | **Modèle** | Gratuit, sans publicité, sans compte |
 | **Code source** | Public sur [github.com/goulvant/CamSync](https://github.com/goulvant/CamSync) |
 
@@ -44,7 +44,7 @@ Au montage, la synchronisation devient vite pénible :
 
 > [!NOTE]
 > **Google Play Protect & confidentialité**  
-> Il est normal qu’Android affiche un avertissement **Play Protect** lors de l’installation d’un APK téléchargé hors du Play Store. **CamSync** est totalement hors-ligne, son fichier `AndroidManifest.xml` ne demande **aucune permission sensible** (pas même l’accès à Internet) et tout son code source est consultable publiquement sur GitHub.
+> Il est normal qu’Android affiche un avertissement **Play Protect** lors de l’installation d’un APK téléchargé hors du Play Store. **CamSync** est totalement hors-ligne, son fichier `AndroidManifest.xml` ne demande **aucune permission sensible** (pas même l’accès à Internet ; seule la permission interne de niveau signature `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` est ajoutée automatiquement par AndroidX) et tout son code source est consultable publiquement sur GitHub. Voir [`SECURITY.md`](SECURITY.md) pour vérifier l’empreinte SHA-256 du certificat de signature.
 
 ---
 

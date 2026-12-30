@@ -13,4 +13,4 @@ Quand l’utilisateur indique que la session est terminée et demande une **sauv
 2. Créer ou mettre à jour un résumé de session dans `.handoff/sessions/YYYY-MM-DD_session-XX.md`.
 3. Mettre à jour `docs/SPEC.md` si le cahier des charges a évolué.
 4. Copier dans `.handoff/skills/` toute nouvelle skill ou règle spécifique au projet si besoin.
-5. Exécuter `.handoff/scripts/save-handoff.ps1` (commit + push sur `origin/main`).
+5. Exécuter `.\.handoff\scripts\save-handoff.ps1 -Push` (ajouter `-IncludeCode` si des fichiers sources ou CI ont été modifiés). Le script utilise une liste blanche de chemins et bloque tout fichier ou motif sensible avant le commit.

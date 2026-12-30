@@ -56,8 +56,8 @@ description: Contexte complet, cahier des charges technique validé (séquence d
   - `ClapTimingCalculator` + tests unitaires `ClapTimingCalculatorTest` (`nbFramesEcran = ceil((2000 / actionCamFps) * screenHz / 1000)` ; idem `5000` pour les 5 frames noires finales).
   - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms).
 - **Persistance** : `Preferences DataStore`.
-- **CI/CD** : GitHub Actions (`.github/workflows/build-apk.yml`) → `Build CamSync APK` (génère `CamSync.apk` et `CamSync-debug.apk`).
-- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans) injectée via GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `README.md` remplacé par la notice complète ; assets visuels dans `docs/assets/` (`camsync-banner.jpg`, `camsync-title.jpg`, `ranxfpv-logo.png`) ; dépôt **public**.
+- **CI/CD** : GitHub Actions (`.github/workflows/build-apk.yml`) → jobs séparés `verify` (tests, lint, R8 non signé sans secrets) et `release` (tags `v*` uniquement, environnement protégé `release`, cache désactivé, vérifications `apksigner` SHA-256 + `aapt2`), actions épinglées par SHA, Dependabot.
+- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée dans l’environnement GitHub `release` (tags `v*`) ; **GitHub Release `v1.1.1`** publiée avec `CamSync.apk` signé et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `SECURITY.md` et `README.md` à jour ; assets visuels dans `docs/assets/` ; dépôt **public**.
 
 | FPS Action-cam | Durée cible (2 frames) | Écran 60 Hz | Écran 90 Hz | Écran 120 Hz |
 | :--- | :--- | :--- | :--- | :--- |
@@ -78,10 +78,10 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 2. Créer ou mettre à jour `.handoff/sessions/YYYY-MM-DD_session-XX.md`.
 3. Mettre à jour `docs/SPEC.md` si le cahier des charges a évolué.
 4. Copier dans `.handoff/skills/` toute nouvelle skill ou règle spécifique au projet.
-5. Exécuter `.handoff/scripts/save-handoff.ps1` (commit horodaté + push sur `origin/main`).
+5. Exécuter `.\.handoff\scripts\save-handoff.ps1 -Push` (ajouter `-IncludeCode` si le code ou la CI a changé ; liste blanche + garde-fou anti-secrets).
 
-## 5. État actuel & prochaine étape (`v1.1.1` — 28/12/2026)
-- **Version actuelle** : **`v1.1.1` publiée en GitHub Release** (`https://github.com/goulvant/CamSync/releases/tag/v1.1.1`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne) et **`Notice_CamSync_v1.1.1.pdf`** (3 pages A4) ; dépôt **public**.
+## 5. État actuel & prochaine étape (`v1.1.1` durci — 30/12/2026)
+- **Version publiée** : **`v1.1.1`** (`https://github.com/goulvant/CamSync/releases/tag/v1.1.1`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne) et **`Notice_CamSync_v1.1.1.pdf`** (3 pages A4) ; dépôt **public**.
+- **Durcissement sécurité terminé (`main`)** : remédiation complète de l’audit DSH (purge historique Git `3B`, CI/CD fail-closed + environnement `release` `2B`, Kotlin `2.4.21` / AGP `8.13.2` / Gradle `8.14.9` `1A`, `APP-01..04`, `SECURITY.md`, rulesets GitHub).
 - **Prochaine étape** :
-  - Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) avec caméra FPV + action-cam et recueillir les retours des premiers testeurs.
-  - Affiner l’UI ou les réglages selon les retours et publier `v1.1.2` / `v1.2.0` (signées automatiquement avec la même clé fixe).
+  - Poursuivre les tests terrain de `CamSync.apk` (`v1.1.1`) et décider de publier `v1.1.2` (`versionCode = 4`) signée avec la même clé fixe.
