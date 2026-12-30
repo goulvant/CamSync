@@ -1,6 +1,6 @@
 ---
 name: camsync
-description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.2 (com.goulvant.camsync), CI GitHub Actions fail-closed (clé fixe PKCS#12, environment release, verification-metadata.xml), Release publique v1.2 (CamSync.apk + CamSync.apk.sha256 + Notice_CamSync_v1.1.1.pdf), règles de sécurité pour les futures versions (issues de l'audit DSH), dépôt public (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / suivi.md / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
+description: Contexte complet, cahier des charges technique validé (séquence de clap, Ardoise Info temps réel, IMAX 3D, calcul vsync/LTPO, AudioTrack), architecture Android v1.2 (com.goulvant.camsync), CI GitHub Actions fail-closed (clé fixe PKCS#12, environment release, verification-metadata.xml), Release publique v1.2 (CamSync.apk + CamSync.apk.sha256 + Notice_CamSync_v1.2.pdf), règles de sécurité pour les futures versions (issues de l'audit DSH), dépôt public (goulvant/CamSync) et workflow de continuité multi-PC (.handoff / suivi.md / sauvegarde de transfert) du projet Android CamSync (clap numérique FPV). À activer dès que l'utilisateur mentionne CamSync, son application Android de clap numérique FPV, la synchronisation caméra FPV / action-cam, ou la reprise/sauvegarde de transfert de ce projet.
 ---
 
 # CamSync — Application Android de clap numérique FPV
@@ -57,7 +57,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
   - `LowLatencyBeepPlayer` : `AudioTrack` faible latence (`PERFORMANCE_MODE_LOW_LATENCY`, PCM mono 48 kHz), bip sinusoïdal coupé proprement (passage à zéro / micro-fondu ~1 ms), protégé contre les exceptions/valeurs extrêmes (`prepare(): Boolean`, `stop()`/`release()` indépendants, clap visuel préservé en cas de panne audio).
 - **Persistance & bornes** : `Preferences DataStore` avec `catch(IOException)` + `safeEdit` (`Snackbar` non bloquant), `CamSyncLimits` + `CamSyncLimitsTest`, `android:allowBackup="false"` + règles d’exclusion `backup_rules.xml` & `data_extraction_rules.xml` (cloud + D2D).
 - **CI/CD & Supply Chain** : GitHub Actions (`.github/workflows/build-apk.yml`) → jobs séparés `verify` (tests, `lintDebug`, R8 non signé sans secrets) et `release` (tags `v*` uniquement, environnement protégé `release`, `--no-build-cache`, vérifications `apksigner` SHA-256 + `aapt2`), 4 actions épinglées par SHA, `permissions: contents: read`, `gradle/verification-metadata.xml` (444 composants / 760 SHA-256), Dependabot hebdomadaire (`github-actions` + `gradle`), Secret scanning + Push protection + Private vulnerability reporting, rulesets `protect-main` et `protect-release-tags`.
-- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée exclusivement dans l’environnement GitHub `release` (tags `v*`, `0` secret au niveau dépôt) ; **GitHub Release `v1.2`** publiée avec `CamSync.apk` signé, `CamSync.apk.sha256` et `Notice_CamSync_v1.1.1.pdf` (3 pages A4) ; `SECURITY.md` et `README.md` (`v1.2`) à jour ; assets visuels dans `docs/assets/` ; dépôt **public**.
+- **Signature & Publication** : **clé fixe PKCS#12** (`camsync`, RSA 2048, ~27 ans, empreinte SHA-256 `dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c`) stockée exclusivement dans l’environnement GitHub `release` (tags `v*`, `0` secret au niveau dépôt) ; **GitHub Release `v1.2`** publiée avec `CamSync.apk` signé, `CamSync.apk.sha256` et `Notice_CamSync_v1.2.pdf` (3 pages A4) ; `SECURITY.md` et `README.md` (`v1.2`) à jour ; assets visuels dans `docs/assets/` ; dépôt **public**.
 
 | FPS Action-cam | Durée cible (2 frames) | Écran 60 Hz | Écran 90 Hz | Écran 120 Hz |
 | :--- | :--- | :--- | :--- | :--- |
@@ -70,7 +70,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 - **Dépôt public** : `https://github.com/goulvant/CamSync` (branche `main`).
 - **Dossier local (PC initial)** : `<workspace>\CamSync` *(ex. dossier `scratch\CamSync` d’Antigravity — chemin exact conservé dans le skill personnel privé)*.
 - **Tutoriel HTML autonome de reprise** : `%USERPROFILE%\Downloads\CamSync_Reprise_Autre_PC.html`.
-- **Structure `.handoff/` & suivi** : `SECURITY.md`, `suivi.md`, `README.md` (notice complète `v1.2`), `docs/Notice_CamSync_v1.1.1.pdf`, `docs/assets/`, `.handoff/` (`README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` : `session-01` à `session-04`, `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`).
+- **Structure `.handoff/` & suivi** : `SECURITY.md`, `suivi.md`, `README.md` (notice complète `v1.2`), `docs/Notice_CamSync_v1.2.pdf`, `docs/assets/`, `.handoff/` (`README.md`, `STATE.md`, `PROMPTS.md`, `sessions/` : `session-01` à `session-04`, `skills/`, `scripts/save-handoff.ps1`, `scripts/restore-handoff.ps1`).
 - **Identité Git obligatoire (confidentialité)** : `user.name = "RanxFPV"`, `user.email = "82144047+goulvant@users.noreply.github.com"`.
 - **Important** : toujours faire un `git pull --rebase` (ou vérifier `origin/main`) avant de pousser depuis un autre PC afin de ne jamais écraser le travail d’une session précédente.
 
@@ -92,7 +92,7 @@ description: Contexte complet, cahier des charges technique validé (séquence d
 5. Exécuter `.\.handoff\scripts\save-handoff.ps1 -Push` (ajouter `-IncludeCode` si le code ou la CI a changé ; liste blanche + garde-fou anti-secrets).
 
 ## 5. État actuel & prochaine étape (`v1.2` — 30/12/2026)
-- **Version publiée** : **`v1.2`** (`versionCode = 4`, `https://github.com/goulvant/CamSync/releases/tag/v1.2`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne), `CamSync.apk.sha256` et **`Notice_CamSync_v1.1.1.pdf`** ; dépôt **public**.
+- **Version publiée** : **`v1.2`** (`versionCode = 4`, `https://github.com/goulvant/CamSync/releases/tag/v1.2`) avec **`CamSync.apk`** signé (clé fixe PKCS#12, sauvegardée dans un coffre-fort hors ligne), `CamSync.apk.sha256` et **`Notice_CamSync_v1.2.pdf`** ; dépôt **public**.
 - **Durcissement sécurité terminé (`main` + `v1.2`)** : remédiation complète de l’audit DSH (purge historique Git `3B`, CI/CD fail-closed + environnement `release` `2B`, `gradle/verification-metadata.xml` SHA-256, Kotlin `2.4.21` / AGP `8.13.2` / Gradle `8.14.9` `1A`, `APP-01..04`, `SECURITY.md`, rulesets GitHub).
 - **Prochaine étape** :
   - Poursuivre les tests terrain de `CamSync.apk` (`v1.2`) et examiner les PR Dependabot compatibles.

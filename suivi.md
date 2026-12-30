@@ -125,7 +125,7 @@ CamSync/
 │   └── skills/camsync/SKILL.md          # Skill projet CamSync synchronisé
 ├── docs/
 │   ├── assets/                          # camsync-banner.jpg, camsync-title.jpg, ranxfpv-logo.png
-│   ├── Notice_CamSync_v1.1.1.pdf        # Notice d’utilisation imprimable (3 pages A4, jointe à la Release)
+│   ├── Notice_CamSync_v1.2.pdf          # Notice d’utilisation imprimable (3 pages A4, jointe à la Release)
 │   └── SPEC.md                          # Cahier des charges complet
 ├── app/
 │   ├── build.gradle.kts                 # Config Android (v1.1.1, versionCode 3, BuildConfig)

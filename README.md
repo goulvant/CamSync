@@ -5,7 +5,7 @@
 *Application Android autonome de clap de cinéma numérique pour pilotes FPV.*
 
 - **Télécharger l’application** : [`CamSync.apk` (dernière release)](https://github.com/goulvant/CamSync/releases/latest)
-- **Notice imprimable (PDF)** : [`docs/Notice_CamSync_v1.1.1.pdf`](docs/Notice_CamSync_v1.1.1.pdf) *(également jointe dans la section Assets de la release)*
+- **Notice imprimable (PDF)** : [`docs/Notice_CamSync_v1.2.pdf`](docs/Notice_CamSync_v1.2.pdf) *(également jointe dans la section Assets de la release)*
 
 | Caractéristique | Détail |
 | :--- | :--- |
