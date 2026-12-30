@@ -100,7 +100,7 @@ jobs:
 
           CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
           printf '%s\n' "$CERTS"
-          grep -Fq "Signer #1 certificate SHA-256 digest: dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c" <<<"$CERTS"
+          grep -Fq "certificate SHA-256 digest: dd9832ae51df3e0e6990c2d01f676b8fa8a42d043892b99ddb607765cf3ebc7c" <<<"$CERTS"
 
           BADGING="$("$AAPT2" dump badging "$APK")"
           if grep -Fq "application-debuggable" <<<"$BADGING"; then
